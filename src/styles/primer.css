@@ -1,0 +1,386 @@
+/*
+  GitHub Primer (dark) + Reveal.js overrides.
+  Reveal rules stay unlayered so they beat reveal.js/reveal.css.
+  Primer components sit in `@layer components` so Tailwind utilities win.
+*/
+
+:root {
+  --r-background-color: #0d1117;
+  --r-main-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --r-main-color: #e6edf3;
+  --r-heading-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --r-heading-color: #e6edf3;
+  --r-link-color: #58a6ff;
+  --r-selection-background-color: rgba(56, 139, 253, 0.35);
+}
+
+html,
+body {
+  background-color: #0d1117;
+  color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+  reveal.js 6.0.2 adds `reveal-full-page` on <html> and `reveal-viewport` on <body>
+  when the deck is not embedded. `.reveal-viewport` sets a white background, black
+  text, and line-height: 1, and that class outranks the `body` element selector.
+*/
+html.reveal-full-page,
+body.reveal-viewport {
+  background-color: #0d1117;
+  color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+#root {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.reveal {
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  color: #e6edf3;
+  background-color: #0d1117;
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal .slides section:not(.stack) {
+  height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 28px;
+  box-sizing: border-box;
+}
+
+.reveal .slides > section.stack {
+  height: 100%;
+  padding: 0;
+}
+
+.reveal .progress {
+  height: 3px;
+  background: #21262d;
+  color: #2f81f7;
+}
+
+.reveal .controls,
+.reveal.has-dark-background .controls,
+.reveal.has-light-background .controls {
+  color: #848d97;
+}
+
+.reveal .controls button:hover {
+  color: #e6edf3;
+}
+
+.reveal .slide-number {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  color: #848d97;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  /* Clear of the controls, so the down arrow stays visible on vertical stacks. */
+  right: 132px;
+  bottom: 14px;
+}
+
+.gh-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.gh-scroll::-webkit-scrollbar-track {
+  background: #0d1117;
+  border-radius: 6px;
+}
+
+.gh-scroll::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 6px;
+}
+
+.gh-scroll::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+@layer components {
+  .gh-box {
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+  }
+
+  .gh-box-subtle {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+  }
+
+  .gh-box-header {
+    background-color: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 10px 14px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+  }
+
+  .gh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #c9d1d9;
+    background-color: #21262d;
+    border: 1px solid rgba(240, 246, 252, 0.12);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+    user-select: none;
+  }
+
+  .gh-btn:hover:not(:disabled) {
+    background-color: #30363d;
+    border-color: #8b949e;
+    color: #f0f6fc;
+  }
+
+  .gh-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .gh-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .gh-btn-primary {
+    color: #ffffff;
+    background-color: #238636;
+    border: 1px solid rgba(240, 246, 252, 0.15);
+  }
+
+  .gh-btn-primary:hover:not(:disabled) {
+    background-color: #2ea043;
+    border-color: rgba(240, 246, 252, 0.25);
+    color: #ffffff;
+  }
+
+  .gh-btn-attention {
+    color: #ffffff;
+    background-color: #9e6a03;
+    border: 1px solid rgba(240, 246, 252, 0.15);
+  }
+
+  .gh-btn-attention:hover:not(:disabled) {
+    background-color: #bb8009;
+    border-color: rgba(240, 246, 252, 0.25);
+    color: #ffffff;
+  }
+
+  .gh-btn-purple {
+    color: #ffffff;
+    background-color: #8957e5;
+    border: 1px solid rgba(240, 246, 252, 0.15);
+  }
+
+  .gh-btn-purple:hover:not(:disabled) {
+    background-color: #a371f7;
+    border-color: rgba(240, 246, 252, 0.25);
+    color: #ffffff;
+  }
+
+  .gh-btn-danger {
+    color: #f85149;
+    background-color: #21262d;
+    border: 1px solid rgba(248, 81, 73, 0.4);
+  }
+
+  .gh-btn-danger:hover:not(:disabled) {
+    background-color: #da3633;
+    border-color: #f85149;
+    color: #ffffff;
+  }
+
+  .gh-segmented {
+    display: inline-flex;
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .gh-segmented-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 4px;
+    color: #848d97;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .gh-segmented-btn:hover {
+    color: #e6edf3;
+  }
+
+  .gh-segmented-btn.active {
+    background-color: #21262d;
+    color: #f0f6fc;
+    border-color: #30363d;
+    font-weight: 600;
+  }
+
+  .gh-segmented-btn.active-danger {
+    background-color: rgba(248, 81, 73, 0.15);
+    color: #f85149;
+    border-color: rgba(248, 81, 73, 0.45);
+    font-weight: 600;
+  }
+
+  .gh-segmented-btn.active-green {
+    background-color: rgba(46, 160, 67, 0.18);
+    color: #3fb950;
+    border-color: rgba(63, 185, 80, 0.45);
+    font-weight: 600;
+  }
+
+  .gh-branch-ref {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: rgba(56, 139, 253, 0.15);
+    color: #58a6ff;
+  }
+
+  .gh-branch-ref-danger {
+    background-color: rgba(248, 81, 73, 0.18);
+    color: #f85149;
+  }
+
+  .gh-state-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #238636;
+    color: #ffffff;
+  }
+
+  .gh-state-merged {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #8957e5;
+    color: #ffffff;
+  }
+
+  .gh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  .gh-counter {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 9999px;
+    background-color: rgba(110, 118, 129, 0.4);
+    color: #e6edf3;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.anim-float {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.anim-dash {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.6s linear infinite;
+}
+
+.anim-pop {
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

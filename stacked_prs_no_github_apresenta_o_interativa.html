@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stacked PRs no GitHub — Apresentação Interativa</title>
+
+  <!-- Google Fonts: Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Reveal.js Core CSS (sem tema padrão para manter total controle com Tailwind + GitHub Dark) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gh: {
+              canvasInset: '#010409',
+              bg: '#0d1117',
+              card: '#161b22',
+              cardHover: '#1f242c',
+              btnBg: '#21262d',
+              btnHover: '#30363d',
+              border: '#30363d',
+              borderMuted: '#21262d',
+              text: '#e6edf3',
+              muted: '#848d97',
+              blue: '#58a6ff',
+              accentBlue: '#2f81f7',
+              green: '#3fb950',
+              greenSolid: '#238636',
+              greenHover: '#2ea043',
+              purple: '#a371f7',
+              purpleSolid: '#8957e5',
+              yellow: '#d29922',
+              red: '#f85149',
+              orange: '#f78166',
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', '"Noto Sans"', 'Helvetica', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"'],
+            mono: ['ui-monospace', 'SFMono-Regular', '"SF Mono"', 'Menlo', 'Consolas', '"Liberation Mono"', '"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       Estilos Base — GitHub Primer Design System (Dark Default) + Reveal.js
+       ========================================================================== */
+    :root {
+      --r-background-color: #0d1117;
+      --r-main-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      --r-main-color: #e6edf3;
+      --r-heading-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      --r-heading-color: #e6edf3;
+      --r-link-color: #58a6ff;
+      --r-selection-background-color: rgba(56, 139, 253, 0.35);
+    }
+
+    html, body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .reveal {
+      flex: 1;
+      height: auto !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      color: #e6edf3;
+      background-color: #0d1117;
+    }
+
+    .reveal .slides {
+      text-align: left;
+    }
+
+    .reveal .slides section {
+      height: 100%;
+      display: flex !important;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14px 28px;
+      box-sizing: border-box;
+    }
+
+    /* Barra de progresso e controles do Reveal.js no padrão Primer */
+    .reveal .progress {
+      height: 3px;
+      background: #21262d;
+      color: #2f81f7;
+    }
+
+    .reveal .controls {
+      color: #848d97;
+    }
+    .reveal .controls button:hover {
+      color: #e6edf3;
+    }
+
+    .reveal .slide-number {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      color: #848d97;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      right: 16px;
+      bottom: 14px;
+    }
+
+    /* Scrollbar discreta GitHub Dark */
+    .gh-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .gh-scroll::-webkit-scrollbar-track {
+      background: #0d1117;
+      border-radius: 6px;
+    }
+    .gh-scroll::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 6px;
+    }
+    .gh-scroll::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+
+    /* ==========================================================================
+       Componentes Primer UI (Botões, Boxes, Branch Refs, State Badges)
+       ========================================================================== */
+    .gh-box {
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+    }
+    .gh-box-subtle {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+    }
+    .gh-box-header {
+      background-color: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 10px 14px;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+    }
+
+    /* Botão Padrão GitHub (Secondary) */
+    .gh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #c9d1d9;
+      background-color: #21262d;
+      border: 1px solid rgba(240, 246, 252, 0.12);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+      user-select: none;
+    }
+    .gh-btn:hover:not(:disabled) {
+      background-color: #30363d;
+      border-color: #8b949e;
+      color: #f0f6fc;
+    }
+    .gh-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .gh-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Botão Primário GitHub (Verde) */
+    .gh-btn-primary {
+      color: #ffffff;
+      background-color: #238636;
+      border: 1px solid rgba(240, 246, 252, 0.15);
+    }
+    .gh-btn-primary:hover:not(:disabled) {
+      background-color: #2ea043;
+      border-color: rgba(240, 246, 252, 0.25);
+      color: #ffffff;
+    }
+
+    /* Botão Atenção GitHub (Amarelo/Ouro) */
+    .gh-btn-attention {
+      color: #ffffff;
+      background-color: #9e6a03;
+      border: 1px solid rgba(240, 246, 252, 0.15);
+    }
+    .gh-btn-attention:hover:not(:disabled) {
+      background-color: #bb8009;
+      border-color: rgba(240, 246, 252, 0.25);
+      color: #ffffff;
+    }
+
+    /* Botão Roxo (Merge/Action) */
+    .gh-btn-purple {
+      color: #ffffff;
+      background-color: #8957e5;
+      border: 1px solid rgba(240, 246, 252, 0.15);
+    }
+    .gh-btn-purple:hover:not(:disabled) {
+      background-color: #a371f7;
+      border-color: rgba(240, 246, 252, 0.25);
+      color: #ffffff;
+    }
+
+    /* Botão Danger */
+    .gh-btn-danger {
+      color: #f85149;
+      background-color: #21262d;
+      border: 1px solid rgba(248, 81, 73, 0.4);
+    }
+    .gh-btn-danger:hover:not(:disabled) {
+      background-color: #da3633;
+      border-color: #f85149;
+      color: #ffffff;
+    }
+
+    /* Segmented Control (Tabs estilo GitHub) */
+    .gh-segmented {
+      display: inline-flex;
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .gh-segmented-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 4px;
+      color: #848d97;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .gh-segmented-btn:hover {
+      color: #e6edf3;
+    }
+    .gh-segmented-btn.active {
+      background-color: #21262d;
+      color: #f0f6fc;
+      border-color: #30363d;
+      font-weight: 600;
+    }
+    .gh-segmented-btn.active-danger {
+      background-color: rgba(248, 81, 73, 0.15);
+      color: #f85149;
+      border-color: rgba(248, 81, 73, 0.45);
+      font-weight: 600;
+    }
+    .gh-segmented-btn.active-green {
+      background-color: rgba(46, 160, 67, 0.18);
+      color: #3fb950;
+      border-color: rgba(63, 185, 80, 0.45);
+      font-weight: 600;
+    }
+
+    /* Branch Ref Pill oficial do GitHub (ex: feat/api) */
+    .gh-branch-ref {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: rgba(56, 139, 253, 0.15);
+      color: #58a6ff;
+    }
+    .gh-branch-ref-danger {
+      background-color: rgba(248, 81, 73, 0.18);
+      color: #f85149;
+    }
+
+    /* State Badges (Open / Merged) */
+    .gh-state-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #238636;
+      color: #ffffff;
+    }
+    .gh-state-merged {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #8957e5;
+      color: #ffffff;
+    }
+
+    /* Label Pill (Tags/Labels do GitHub) */
+    .gh-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+    }
+
+    /* Counter Badge (como o número ao lado de Pull requests) */
+    .gh-counter {
+      display: inline-block;
+      min-width: 18px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+      border-radius: 9999px;
+      background-color: rgba(110, 118, 129, 0.4);
+      color: #e6edf3;
+    }
+
+    /* Animações sutis */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .anim-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .anim-dash {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    .anim-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER FIXO ESTILO GITHUB PRIMER (#010409)
+       ======================================================================== -->
+  <header class="w-full bg-gh-canvasInset border-b border-gh-border px-4 pt-2 flex items-center justify-between shrink-0 z-20 select-none">
+    <!-- Esquerda: Octocat + Breadcrumb do Repositório -->
+    <div class="flex items-center gap-3 pb-2">
+      <!-- Octocat SVG Oficial -->
+      <svg height="24" width="24" viewBox="0 0 16 16" fill="#e6edf3" aria-hidden="true">
+        <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
+      </svg>
+      <div class="flex items-center gap-1.5 text-sm">
+        <span class="text-gh-text hover:underline cursor-default">eng-team</span>
+        <span class="text-gh-muted">/</span>
+        <span class="font-semibold text-gh-text hover:underline cursor-default">stacked-prs-guide</span>
+        <span class="ml-1.5 px-2 py-0.5 text-[11px] font-medium text-gh-muted border border-gh-border rounded-full">Public</span>
+      </div>
+    </div>
+
+    <!-- Centro: Abas de Navegação estilo GitHub Repo -->
+    <nav class="hidden md:flex items-center gap-1 text-xs">
+      <div class="flex items-center gap-1.5 px-3 pb-2 text-gh-muted border-b-2 border-transparent">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"></path></svg>
+        Code
+      </div>
+      <div class="flex items-center gap-1.5 px-3 pb-2 text-gh-text font-semibold border-b-2 border-gh-orange">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg>
+        Pull requests
+        <span class="gh-counter">3</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-3 pb-2 text-gh-muted border-b-2 border-transparent">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"></path></svg>
+        Actions
+      </div>
+      <div class="flex items-center gap-1.5 px-3 pb-2 text-gh-muted border-b-2 border-transparent">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg>
+        Wiki
+      </div>
+    </nav>
+
+    <!-- Direita: Indicador de Navegação de Slides -->
+    <div class="flex items-center gap-2 pb-2 text-[11px] font-mono text-gh-muted">
+      <span class="px-2 py-0.5 rounded-md bg-gh-card border border-gh-border">← → slides</span>
+      <span class="px-2 py-0.5 rounded-md bg-gh-card border border-gh-border">O overview</span>
+    </div>
+  </header>
+
+  <!-- Container Principal do Reveal.js -->
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ====================================================================
+           SLIDE 1: CAPA
+           ==================================================================== -->
+      <section>
+        <div class="grid grid-cols-12 gap-8 items-center h-full">
+          <!-- Coluna Esquerda: Título e Subtítulo -->
+          <div class="col-span-7 flex flex-col justify-center">
+            <div class="flex items-center gap-2 mb-4">
+              <span class="gh-state-open">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg>
+                Open
+              </span>
+              <span class="text-xs font-mono text-gh-muted">Guia Interativo • Engenharia de Software &amp; Git</span>
+            </div>
+
+            <h1 class="text-5xl font-bold tracking-tight text-gh-text leading-tight mb-4">
+              Stacked PRs no GitHub
+              <span class="font-mono font-normal text-gh-muted text-4xl">#stack</span>
+            </h1>
+
+            <p class="text-lg text-gh-muted leading-relaxed mb-6 max-w-xl">
+              Conceitos, fluxo de trabalho, code review e merge na prática — com simuladores interativos para dominar branches empilhadas sem dor de cabeça.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span class="gh-branch-ref">feat/db → main</span>
+              <span class="gh-branch-ref">feat/api → feat/db</span>
+              <span class="gh-branch-ref">feat/ui → feat/api</span>
+              <span class="px-2 py-0.5 rounded-md bg-gh-card border border-gh-border text-gh-muted">Git 2.38+ --update-refs</span>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Box estilo GitHub com Ilustração Vetorial -->
+          <div class="col-span-5 flex items-center justify-center">
+            <div class="w-full gh-box shadow-xl anim-float">
+              <div class="gh-box-header flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs font-semibold text-gh-text">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="#848d97"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Z"></path></svg>
+                  <span class="font-mono">stack-graph.svg</span>
+                </div>
+                <span class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono">3 PRs</span>
+              </div>
+
+              <div class="p-4">
+                <svg viewBox="0 0 380 340" class="w-full h-auto" aria-label="Diagrama animado de Stacked PRs">
+                  <!-- Linha vertical de dependência -->
+                  <line x1="64" y1="295" x2="64" y2="48" stroke="#30363d" stroke-width="3" stroke-linecap="round" />
+                  <line x1="64" y1="295" x2="64" y2="48" stroke="#58a6ff" stroke-width="2" class="anim-dash" />
+
+                  <!-- PR #3 (Topo) -->
+                  <g transform="translate(0, 18)">
+                    <circle cx="64" cy="34" r="13" fill="#0d1117" stroke="#a371f7" stroke-width="3" />
+                    <circle cx="64" cy="34" r="4.5" fill="#a371f7" />
+                    <rect x="98" y="8" width="265" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2" />
+                    <text x="114" y="29" fill="#e6edf3" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">PR #3 • Frontend UI</text>
+                    <text x="114" y="48" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11">feat/ui → feat/api</text>
+                    <rect x="294" y="18" width="56" height="20" rx="10" fill="rgba(46,160,67,0.18)" />
+                    <text x="322" y="32" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="10" font-weight="600">+155</text>
+                  </g>
+
+                  <!-- PR #2 (Meio) -->
+                  <g transform="translate(0, 102)">
+                    <circle cx="64" cy="34" r="13" fill="#0d1117" stroke="#58a6ff" stroke-width="3" />
+                    <circle cx="64" cy="34" r="4.5" fill="#58a6ff" />
+                    <rect x="98" y="8" width="265" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2" />
+                    <text x="114" y="29" fill="#e6edf3" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">PR #2 • API Endpoint</text>
+                    <text x="114" y="48" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11">feat/api → feat/db</text>
+                    <rect x="294" y="18" width="56" height="20" rx="10" fill="rgba(46,160,67,0.18)" />
+                    <text x="322" y="32" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="10" font-weight="600">+180</text>
+                  </g>
+
+                  <!-- PR #1 (Base da Stack) -->
+                  <g transform="translate(0, 186)">
+                    <circle cx="64" cy="34" r="13" fill="#0d1117" stroke="#3fb950" stroke-width="3" />
+                    <circle cx="64" cy="34" r="4.5" fill="#3fb950" />
+                    <rect x="98" y="8" width="265" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2" />
+                    <text x="114" y="29" fill="#e6edf3" font-family="-apple-system, sans-serif" font-size="13" font-weight="600">PR #1 • DB Schema</text>
+                    <text x="114" y="48" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11">feat/db → main</text>
+                    <rect x="294" y="18" width="56" height="20" rx="10" fill="rgba(46,160,67,0.18)" />
+                    <text x="322" y="32" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="10" font-weight="600">+140</text>
+                  </g>
+
+                  <!-- Branch main -->
+                  <g transform="translate(0, 268)">
+                    <circle cx="64" cy="28" r="11" fill="#21262d" stroke="#848d97" stroke-width="2.5" />
+                    <rect x="98" y="8" width="136" height="38" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2" />
+                    <text x="166" y="32" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, monospace" font-size="12" font-weight="600">main (default)</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 2: O PROBLEMA DO PR MONOLÍTICO
+           ==================================================================== -->
+      <section>
+        <div class="mb-5 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-blue">01 • Contexto</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">O Problema do PR Monolítico</h2>
+          <p class="text-sm text-gh-muted mt-1">Por que Pull Requests gigantes destroem a velocidade e a qualidade do code review.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Card Esquerdo: PR Gigante -->
+          <div class="gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-gh-red font-bold">✕</span>
+                  <div>
+                    <h3 class="text-sm font-semibold text-gh-text">PR Gigante (Monolítico)</h3>
+                    <span class="gh-branch-ref gh-branch-ref-danger text-[11px]">feat/checkout-completo → main</span>
+                  </div>
+                </div>
+                <span class="font-mono text-xs font-semibold"><span class="text-gh-green">+1.420</span> <span class="text-gh-red">-310</span></span>
+              </div>
+
+              <div class="p-5">
+                <div class="bg-gh-card border border-gh-border rounded-md p-3 mb-4">
+                  <div class="flex justify-between text-xs font-mono mb-1.5">
+                    <span class="text-gh-muted">34 files changed (DB + API + UI + Tests)</span>
+                    <span class="text-gh-red font-semibold">Sobrecarga</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-gh-bg rounded-full overflow-hidden flex">
+                    <div class="h-full bg-gh-red w-[92%]"></div>
+                  </div>
+                </div>
+
+                <ul class="space-y-3 text-sm text-gh-text">
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-red font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-red">Review lento:</strong> Ninguém tem 2 horas livres; o PR fica parado dias na fila.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-red font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-red">Efeito "LGTM 👍":</strong> Fadiga cognitiva leva a aprovações superficiais e bugs em produção.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-red font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-red">Dev bloqueado:</strong> Ou você espera o review, ou empilha mais código no mesmo PR gigante.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-gh-card border-t border-gh-border flex items-center justify-between text-xs font-mono text-gh-muted">
+              <span>Tempo médio de review: <strong class="text-gh-red">3–5 dias</strong></span>
+              <span>Bugs encontrados: <strong class="text-gh-red">Baixa</strong></span>
+            </div>
+          </div>
+
+          <!-- Card Direito: Stacked PRs -->
+          <div class="gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-gh-green font-bold">✓</span>
+                  <div>
+                    <h3 class="text-sm font-semibold text-gh-text">Stacked PRs (Fatiados)</h3>
+                    <span class="text-xs font-mono text-gh-muted">3 PRs encadeados e independentes</span>
+                  </div>
+                </div>
+                <span class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono">~150L cada</span>
+              </div>
+
+              <div class="p-5">
+                <div class="bg-gh-card border border-gh-border rounded-md p-3 mb-4 space-y-2">
+                  <div class="flex items-center gap-3 text-xs font-mono">
+                    <span class="w-20 text-gh-green">PR #1 DB</span>
+                    <div class="flex-1 h-2 bg-gh-bg rounded-full overflow-hidden"><div class="h-full bg-gh-green w-[28%]"></div></div>
+                    <span class="text-gh-muted">+140</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs font-mono">
+                    <span class="w-20 text-gh-blue">PR #2 API</span>
+                    <div class="flex-1 h-2 bg-gh-bg rounded-full overflow-hidden"><div class="h-full bg-gh-blue w-[34%]"></div></div>
+                    <span class="text-gh-muted">+180</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs font-mono">
+                    <span class="w-20 text-gh-purple">PR #3 UI</span>
+                    <div class="flex-1 h-2 bg-gh-bg rounded-full overflow-hidden"><div class="h-full bg-gh-purple w-[30%]"></div></div>
+                    <span class="text-gh-muted">+155</span>
+                  </div>
+                </div>
+
+                <ul class="space-y-3 text-sm text-gh-text">
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-green font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-green">Reviews em minutos:</strong> Revisar 150 linhas focadas leva 10 minutos entre reuniões.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-green font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-green">Feedback real:</strong> Revisores detectam falhas arquiteturais logo no PR #1, antes da UI.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-gh-green font-bold mt-0.5">•</span>
+                    <span><strong class="text-gh-green">Zero bloqueio:</strong> Abriu o PR #1? Já cria a branch do PR #2 em cima dela e segue codando!</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-gh-card border-t border-gh-border flex items-center justify-between text-xs font-mono text-gh-muted">
+              <span>Tempo médio de review: <strong class="text-gh-green">15–30 min</strong></span>
+              <span>Bugs encontrados: <strong class="text-gh-green">Alta</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 3: O QUE SÃO STACKED PRS?
+           ==================================================================== -->
+      <section>
+        <div class="mb-5 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-blue">02 • Fundamento</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">O que são Stacked PRs?</h2>
+          <p class="text-sm text-gh-muted mt-1">
+            Dividir uma feature grande em uma <strong class="text-gh-text">cadeia de PRs pequenos e dependentes</strong>, onde cada PR usa a branch do PR anterior como sua <span class="gh-branch-ref">base branch</span>.
+          </p>
+        </div>
+
+        <!-- Diagrama Horizontal da Cadeia -->
+        <div class="gh-box-subtle p-5 mb-5">
+          <div class="flex items-center justify-between gap-2">
+            <!-- main -->
+            <div class="flex-1 bg-gh-bg border border-gh-border rounded-md p-3.5 text-center">
+              <div class="text-xs font-mono text-gh-muted mb-1">Base Raiz</div>
+              <div class="gh-branch-ref">main</div>
+              <div class="text-[11px] text-gh-muted mt-1.5">Código em produção</div>
+            </div>
+
+            <div class="text-gh-muted font-mono text-lg font-bold px-1">←</div>
+
+            <!-- PR #1 -->
+            <div class="flex-1 bg-gh-bg border border-gh-green/60 rounded-md p-3.5 text-center">
+              <div class="text-xs font-mono text-gh-green mb-1">PR #1 • Camada 1</div>
+              <div class="font-semibold text-gh-text text-sm">DB Schema</div>
+              <div class="text-[11px] font-mono text-gh-muted mt-1">base: <span class="text-gh-blue">main</span></div>
+            </div>
+
+            <div class="text-gh-green font-mono text-lg font-bold px-1">←</div>
+
+            <!-- PR #2 -->
+            <div class="flex-1 bg-gh-bg border border-gh-blue/60 rounded-md p-3.5 text-center">
+              <div class="text-xs font-mono text-gh-blue mb-1">PR #2 • Camada 2</div>
+              <div class="font-semibold text-gh-text text-sm">API Endpoint</div>
+              <div class="text-[11px] font-mono text-gh-muted mt-1">base: <span class="text-gh-blue">feat/db</span></div>
+            </div>
+
+            <div class="text-gh-blue font-mono text-lg font-bold px-1">←</div>
+
+            <!-- PR #3 -->
+            <div class="flex-1 bg-gh-bg border border-gh-purple/60 rounded-md p-3.5 text-center">
+              <div class="text-xs font-mono text-gh-purple mb-1">PR #3 • Camada 3</div>
+              <div class="font-semibold text-gh-text text-sm">Frontend UI</div>
+              <div class="text-[11px] font-mono text-gh-muted mt-1">base: <span class="text-gh-blue">feat/api</span></div>
+            </div>
+          </div>
+          <p class="text-center text-xs text-gh-muted mt-3 font-mono">
+            A seta <span class="text-gh-text">←</span> significa "aponta como base para". Cada PR exibe no diff <strong class="text-gh-blue">apenas</strong> as suas próprias alterações.
+          </p>
+        </div>
+
+        <!-- 4 Benefícios-Chave -->
+        <div class="grid grid-cols-4 gap-4">
+          <div class="gh-box-subtle p-4">
+            <div class="text-gh-blue font-semibold text-sm mb-1.5">⚡ Fluxo Contínuo</div>
+            <p class="text-xs text-gh-muted leading-relaxed">Sem tempo ocioso esperando aprovação. Você continua construindo o próximo passo imediatamente.</p>
+          </div>
+
+          <div class="gh-box-subtle p-4">
+            <div class="text-gh-green font-semibold text-sm mb-1.5">🔍 Diffs Cirúrgicos</div>
+            <p class="text-xs text-gh-muted leading-relaxed">Cada PR tem um único propósito lógico, facilitando revisões profundas e construtivas.</p>
+          </div>
+
+          <div class="gh-box-subtle p-4">
+            <div class="text-gh-purple font-semibold text-sm mb-1.5">🧱 Entrega Incremental</div>
+            <p class="text-xs text-gh-muted leading-relaxed">Migrations e endpoints já podem ir para a <span class="gh-branch-ref text-[11px]">main</span> enquanto a UI ainda está em polimento.</p>
+          </div>
+
+          <div class="gh-box-subtle p-4">
+            <div class="text-gh-yellow font-semibold text-sm mb-1.5">🛡️ Rollbacks Seguros</div>
+            <p class="text-xs text-gh-muted leading-relaxed">Se algo falhar em produção, reverter um PR pequeno e isolado é simples e sem efeitos colaterais.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 4: SIMULADOR INTERATIVO 1 — CONSTRUINDO UMA STACK
+           ==================================================================== -->
+      <section data-prevent-swipe>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-gh-green">Simulador Interativo 1</span>
+            <h2 class="text-2xl font-bold text-gh-text">Construindo uma Stack Passo a Passo</h2>
+          </div>
+          <!-- Controles do Simulador 1 (Botões Primer) -->
+          <div class="flex items-center gap-2">
+            <button id="sim1-btn-1" onclick="sim1Step(1); this.blur();" class="gh-btn gh-btn-primary">
+              1. Criar PR #1 (feat/db)
+            </button>
+            <button id="sim1-btn-2" onclick="sim1Step(2); this.blur();" disabled class="gh-btn gh-btn-primary">
+              2. Empilhar PR #2 (feat/api)
+            </button>
+            <button id="sim1-btn-3" onclick="sim1Step(3); this.blur();" disabled class="gh-btn gh-btn-primary">
+              3. Empilhar PR #3 (feat/ui)
+            </button>
+            <button onclick="sim1Reset(); this.blur();" class="gh-btn">
+              ↺ Resetar
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-4 h-[490px]">
+          <!-- Painel 1: Grafo Git Visual -->
+          <div class="col-span-4 gh-box flex flex-col overflow-hidden">
+            <div class="gh-box-header flex items-center justify-between">
+              <span class="text-xs font-semibold text-gh-text">Grafo Git (Commits)</span>
+              <span id="sim1-head-badge" class="gh-branch-ref text-[11px]">HEAD → main</span>
+            </div>
+            <div class="flex-1 flex items-center justify-center p-3">
+              <svg id="sim1-svg" viewBox="0 0 320 390" class="w-full h-full max-h-[400px]"></svg>
+            </div>
+          </div>
+
+          <!-- Painel 2: Mini-Terminal -->
+          <div class="col-span-4 gh-box flex flex-col overflow-hidden">
+            <div class="gh-box-header flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-gh-text">terminal — zsh</span>
+              <span class="text-[11px] font-mono text-gh-muted">git + gh cli</span>
+            </div>
+            <div id="sim1-terminal" class="flex-1 overflow-y-auto gh-scroll font-mono text-xs space-y-2.5 p-3">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- Painel 3: Pull Requests no GitHub -->
+          <div class="col-span-4 gh-box flex flex-col overflow-hidden">
+            <div class="gh-box-header flex items-center justify-between">
+              <span class="text-xs font-semibold text-gh-text">Pull requests</span>
+              <span id="sim1-pr-count" class="gh-counter">0</span>
+            </div>
+            <div id="sim1-prs" class="flex-1 overflow-y-auto gh-scroll divide-y divide-gh-border">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 5: O DESAFIO — ATUALIZANDO A BASE (REBASE EM CASCATA)
+           ==================================================================== -->
+      <section>
+        <div class="mb-5 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-yellow">03 • Sincronização</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">O Desafio: Atualizando a Base (Rebase em Cascata)</h2>
+          <p class="text-sm text-gh-muted mt-1">
+            Você já está trabalhando no <strong class="text-gh-text">PR #3</strong> quando o revisor pede um ajuste no <strong class="text-gh-text">PR #1</strong>. E agora?
+          </p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5">
+          <!-- Esquerda: O Problema vs Solução -->
+          <div class="col-span-6 space-y-4">
+            <div class="gh-box overflow-hidden">
+              <div class="gh-box-header text-gh-yellow font-semibold text-xs flex items-center gap-2">
+                <span>⚠️</span> O Problema Clássico (Antes do Git 2.38)
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-gh-muted leading-relaxed mb-3">
+                  Ao adicionar um novo commit na branch <span class="gh-branch-ref text-[11px]">feat/db</span>, as branches acima (<span class="gh-branch-ref text-[11px]">feat/api</span> e <span class="gh-branch-ref text-[11px]">feat/ui</span>) continuam apontando para o commit antigo.
+                </p>
+                <div class="bg-gh-card border border-gh-border rounded-md p-3 font-mono text-[11px] text-gh-muted space-y-1">
+                  <div class="text-gh-red/90"># O pesadelo manual de antigamente:</div>
+                  <div>git checkout feat/api &amp;&amp; git rebase feat/db</div>
+                  <div>git checkout feat/ui  &amp;&amp; git rebase feat/api</div>
+                  <div class="text-gh-muted"># Imagine isso com 5 PRs empilhados... 😩</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gh-box overflow-hidden">
+              <div class="gh-box-header text-gh-green font-semibold text-xs flex items-center gap-2">
+                <span>✨</span> A Revolução Nativa: Git 2.38+ (<code class="font-mono">--update-refs</code>)
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-gh-muted leading-relaxed">
+                  O Git agora detecta automaticamente todas as branches intermediárias ao longo do histórico sendo rebased e <strong class="text-gh-text">move todos os ponteiros de uma só vez</strong> a partir da branch do topo!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Direita: Comandos e Configuração -->
+          <div class="col-span-6 gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header text-xs font-semibold text-gh-text">
+                Configuração &amp; Comandos Essenciais
+              </div>
+              <div class="p-4 space-y-4">
+                <div>
+                  <span class="text-xs font-mono text-gh-muted">Configuração Recomendada (1 única vez):</span>
+                  <div class="mt-1.5 bg-gh-card border border-gh-border rounded-md p-3 font-mono text-xs">
+                    <div class="text-gh-green font-semibold">git config --global rebase.updateRefs true</div>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-xs font-mono text-gh-muted">Fluxo em 2 Comandos:</span>
+                  <div class="mt-1.5 bg-gh-card border border-gh-border rounded-md p-3.5 font-mono text-xs space-y-2.5">
+                    <div>
+                      <div class="text-gh-muted"># 1. Na branch do topo (feat/ui), faça rebase sobre a base:</div>
+                      <div class="text-gh-text mt-0.5"><span class="text-gh-blue">git checkout</span> feat/ui</div>
+                      <div class="text-gh-text"><span class="text-gh-blue">git rebase</span> --update-refs feat/db</div>
+                    </div>
+                    <div class="pt-2 border-t border-gh-border">
+                      <div class="text-gh-muted"># 2. Atualize todas as branches no GitHub com segurança:</div>
+                      <div class="text-gh-text mt-0.5"><span class="text-gh-purple">git push</span> --force-with-lease origin feat/db feat/api feat/ui</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 bg-gh-blue/10 border-t border-gh-blue/30 text-xs text-gh-text flex items-center gap-2.5">
+              <span>💡</span>
+              <span>No próximo slide, vamos testar exatamente esse rebase em cascata de forma visual!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 6: SIMULADOR INTERATIVO 2 — REBASE EM CASCATA (--update-refs)
+           ==================================================================== -->
+      <section data-prevent-swipe>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-gh-yellow">Simulador Interativo 2</span>
+            <h2 class="text-2xl font-bold text-gh-text">Rebase em Cascata (<code class="font-mono text-gh-blue">--update-refs</code>)</h2>
+          </div>
+
+          <!-- Botões de Ação Primer -->
+          <div class="flex items-center gap-2">
+            <button id="sim2-btn-1" onclick="sim2Step(1); this.blur();" class="gh-btn gh-btn-attention">
+              1. Aplicar Fix no PR #1
+            </button>
+            <button id="sim2-btn-2" onclick="sim2Step(2); this.blur();" disabled class="gh-btn gh-btn-primary">
+              2. git rebase --update-refs
+            </button>
+            <button id="sim2-btn-3" onclick="sim2Step(3); this.blur();" disabled class="gh-btn gh-btn-purple">
+              3. push --force-with-lease
+            </button>
+            <button onclick="sim2Reset(); this.blur();" class="gh-btn">
+              ↺ Resetar
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-4 h-[490px]">
+          <!-- Grafo SVG Interativo -->
+          <div class="col-span-7 gh-box flex flex-col overflow-hidden">
+            <div class="gh-box-header flex items-center justify-between">
+              <span class="text-xs font-semibold text-gh-text">Estado dos Commits e Ponteiros de Branch</span>
+              <span id="sim2-status-pill" class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono">
+                Stack Sincronizada
+              </span>
+            </div>
+            <div class="flex-1 flex items-center justify-center p-3">
+              <svg id="sim2-svg" viewBox="0 0 640 380" class="w-full h-full max-h-[410px]"></svg>
+            </div>
+          </div>
+
+          <!-- Painel Direito: Explicação em tempo real + Status -->
+          <div class="col-span-5 flex flex-col gap-3">
+            <div class="gh-box overflow-hidden">
+              <div class="gh-box-header text-xs font-semibold text-gh-text">Branches na Stack</div>
+              <div id="sim2-branches-list" class="p-3 space-y-2">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+
+            <div id="sim2-explain" class="flex-1 gh-box-subtle p-4 flex flex-col justify-between">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 7: COMO FAZER CODE REVIEW DE STACKED PRS
+           ==================================================================== -->
+      <section>
+        <div class="mb-5 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-blue">04 • Colaboração</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">Como Fazer Code Review de Stacked PRs</h2>
+          <p class="text-sm text-gh-muted mt-1">A magia só funciona quando autor e revisor seguem um contrato visual claro no GitHub.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Coluna 1: Para o Autor -->
+          <div class="gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header flex items-center gap-2 text-sm font-semibold text-gh-text">
+                <span>✍️</span> Para o Autor
+              </div>
+              <div class="p-5">
+                <ul class="space-y-2.5 text-sm text-gh-text mb-4">
+                  <li class="flex items-start gap-2">
+                    <span class="text-gh-blue font-bold">1.</span>
+                    <span><strong>Títulos numerados:</strong> Use prefixos como <code class="font-mono text-xs bg-gh-card px-1.5 py-0.5 rounded border border-gh-border">[1/3]</code>, <code class="font-mono text-xs bg-gh-card px-1.5 py-0.5 rounded border border-gh-border">[2/3]</code>, <code class="font-mono text-xs bg-gh-card px-1.5 py-0.5 rounded border border-gh-border">[3/3]</code>.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-gh-blue font-bold">2.</span>
+                    <span><strong>Base branch correta:</strong> Sempre aponte a base do PR para a branch anterior da stack (nunca deixe em <span class="gh-branch-ref text-[11px]">main</span> por engano).</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-gh-blue font-bold">3.</span>
+                    <span><strong>Tabela de navegação:</strong> Coloque a árvore da stack na descrição de cada PR.</span>
+                  </li>
+                </ul>
+
+                <!-- Exemplo visual de Markdown Table no GitHub -->
+                <div class="bg-gh-card border border-gh-border rounded-md p-3 font-mono text-[11px]">
+                  <div class="text-gh-muted mb-1.5 font-sans text-xs font-semibold">PR Description (Markdown):</div>
+                  <div class="space-y-1 text-gh-muted">
+                    <div>| Stack | PR | Status |</div>
+                    <div>|---|---|---|</div>
+                    <div class="text-gh-green">| 1/3 | #101 feat: DB schema | ✅ Approved |</div>
+                    <div class="text-gh-blue font-semibold">| 2/3 | #102 feat: API endpoint ⬅️ | 👀 In Review |</div>
+                    <div class="text-gh-purple">| 3/3 | #103 feat: Checkout UI | 📝 Draft |</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 2: Para o Revisor -->
+          <div class="gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header flex items-center gap-2 text-sm font-semibold text-gh-text">
+                <span>👀</span> Para o Revisor
+              </div>
+              <div class="p-5">
+                <ul class="space-y-3.5 text-sm text-gh-text">
+                  <li class="flex items-start gap-2.5">
+                    <span class="gh-pill bg-gh-purple/15 text-gh-purple border border-gh-purple/40 font-mono shrink-0 mt-0.5">Bottom-Up</span>
+                    <span><strong>Revise sempre de baixo para cima:</strong> Comece pelo <code class="font-mono text-xs">[1/3]</code>, depois <code class="font-mono text-xs">[2/3]</code> e por fim <code class="font-mono text-xs">[3/3]</code>. Mudanças na base impactam o topo.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="gh-pill bg-gh-yellow/15 text-gh-yellow border border-gh-yellow/40 font-mono shrink-0 mt-0.5">Base Check</span>
+                    <span><strong>Valide o cabeçalho antes de ler o diff:</strong> Confirme se o GitHub mostra <span class="gh-branch-ref text-[11px]">feat/api</span> ← <span class="gh-branch-ref text-[11px]">feat/ui</span>. Se estiver <span class="gh-branch-ref gh-branch-ref-danger text-[11px]">main</span>, avise o autor!</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono shrink-0 mt-0.5">Escopo</span>
+                    <span><strong>Foque na camada atual:</strong> Não peça código da UI no PR do banco. Confie que a próxima camada já está (ou estará) na stack.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-gh-card border-t border-gh-border text-xs text-gh-muted flex items-center gap-2.5">
+              <span>🎯</span>
+              <span><strong class="text-gh-text">Dica:</strong> O botão <span class="gh-btn py-0 px-2 text-[11px]">Edit</span> ao lado do título do PR permite trocar a base branch em 2 cliques.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 8: SIMULADOR INTERATIVO 3 — VISÃO DO REVISOR NO GITHUB
+           ==================================================================== -->
+      <section data-prevent-swipe>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-gh-purple">Simulador Interativo 3</span>
+            <h2 class="text-2xl font-bold text-gh-text">Visão do Revisor no GitHub: O Erro da Base Branch</h2>
+          </div>
+
+          <!-- Seletor de PR (Segmented Control Primer) -->
+          <div class="gh-segmented">
+            <button id="sim3-tab-1" onclick="sim3SelectPR(1); this.blur();" class="gh-segmented-btn font-mono">
+              [1/3] DB Schema
+            </button>
+            <button id="sim3-tab-2" onclick="sim3SelectPR(2); this.blur();" class="gh-segmented-btn font-mono">
+              [2/3] API Endpoint
+            </button>
+            <button id="sim3-tab-3" onclick="sim3SelectPR(3); this.blur();" class="gh-segmented-btn font-mono">
+              [3/3] UI Component
+            </button>
+          </div>
+        </div>
+
+        <!-- Mock Fiel da UI do GitHub Pull Request -->
+        <div class="gh-box overflow-hidden shadow-xl h-[495px] flex flex-col">
+          <!-- Cabeçalho do PR -->
+          <div class="p-4 border-b border-gh-border bg-gh-bg">
+            <div class="flex items-center justify-between gap-4 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <h3 id="sim3-pr-title" class="text-xl font-semibold text-gh-text"></h3>
+                <span id="sim3-pr-num" class="text-xl font-normal text-gh-muted"></span>
+              </div>
+
+              <!-- Toggle de Base Branch -->
+              <div id="sim3-base-toggle-wrap" class="flex items-center gap-2">
+                <span class="text-xs text-gh-muted">Simular Base:</span>
+                <div class="gh-segmented">
+                  <button id="sim3-mode-correct" onclick="sim3SetBaseMode('correct'); this.blur();" class="gh-segmented-btn font-mono">
+                    Base Correta
+                  </button>
+                  <button id="sim3-mode-wrong" onclick="sim3SetBaseMode('wrong'); this.blur();" class="gh-segmented-btn font-mono">
+                    Erro: main
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Linha oficial do GitHub: [Open] dev wants to merge X commits into BASE from HEAD -->
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-gh-muted">
+              <div class="flex items-center gap-2">
+                <span class="gh-state-open">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg>
+                  Open
+                </span>
+                <span><strong class="text-gh-text">dev</strong> wants to merge <strong id="sim3-commit-count" class="text-gh-text">1 commit</strong> into</span>
+                <span id="sim3-base-badge" class="gh-branch-ref"></span>
+                <span>from</span>
+                <span id="sim3-head-badge" class="gh-branch-ref"></span>
+              </div>
+
+              <!-- Contadores de Diff (estilo GitHub Files changed) -->
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span id="sim3-files-count" class="px-2 py-0.5 rounded-md bg-gh-card border border-gh-border text-gh-text"></span>
+                <span id="sim3-add-count" class="text-gh-green font-semibold"></span>
+                <span id="sim3-del-count" class="text-gh-red font-semibold"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner de Alerta (Primer Flash Danger) -->
+          <div id="sim3-alert-banner" class="hidden px-4 py-2.5 bg-gh-red/15 border-b border-gh-red/40 text-xs text-gh-text flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span>🚨</span>
+              <span id="sim3-alert-text"></span>
+            </div>
+            <button onclick="sim3SetBaseMode('correct'); this.blur();" class="gh-btn gh-btn-primary">
+              Corrigir Base →
+            </button>
+          </div>
+
+          <!-- Corpo: Lista de Arquivos Alterados (GitHub Diff View) -->
+          <div id="sim3-files-list" class="flex-1 overflow-y-auto gh-scroll p-4 space-y-3 bg-gh-bg">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 9: COMO MERGEAR DA MANEIRA CORRETA
+           ==================================================================== -->
+      <section>
+        <div class="mb-5 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-purple">05 • Integração</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">Como Mergear da Maneira Correta</h2>
+          <p class="text-sm text-gh-muted mt-1">A ordem de merge e a estratégia escolhida definem se a integração será suave ou um caos de conflitos.</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5">
+          <!-- Esquerda: Regra de Ouro + Retargeting -->
+          <div class="col-span-6 space-y-4">
+            <div class="gh-box overflow-hidden">
+              <div class="gh-box-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-gh-green">1. Regra de Ouro: Sempre Bottom-Up</h3>
+                <span class="font-mono text-xs text-gh-muted">PR #1 → #2 → #3</span>
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-gh-muted leading-relaxed">
+                  Nunca faça merge do topo primeiro! Se você mergear o <code class="font-mono text-gh-text">PR #3</code> na <span class="gh-branch-ref text-[11px]">feat/api</span>, ele não vai para produção e você acaba engordando o <code class="font-mono text-gh-text">PR #2</code> novamente.
+                </p>
+              </div>
+            </div>
+
+            <div class="gh-box overflow-hidden">
+              <div class="gh-box-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-gh-blue">2. Retargeting Automático do GitHub</h3>
+                <span class="gh-pill bg-gh-blue/15 text-gh-blue border border-gh-blue/40 font-mono">Auto-Delete</span>
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-gh-muted leading-relaxed mb-3">
+                  Quando o <strong class="text-gh-text">PR #1</strong> é mergeado na <span class="gh-branch-ref text-[11px]">main</span> e sua branch (<span class="gh-branch-ref text-[11px]">feat/db</span>) é deletada, o GitHub <strong class="text-gh-blue">altera automaticamente</strong> a base do PR #2 para <span class="gh-branch-ref text-[11px]">main</span>!
+                </p>
+                <div class="bg-gh-card border border-gh-border rounded-md px-3 py-2 text-[11px] font-mono text-gh-muted">
+                  Settings → General → <span class="text-gh-green">☑ Automatically delete head branches</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Direita: Armadilha do Squash & Merge -->
+          <div class="col-span-6 gh-box flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="gh-box-header flex items-center gap-2 text-gh-yellow font-semibold text-sm">
+                <span>⚡</span> 3. A Armadilha do Squash &amp; Merge
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-gh-muted leading-relaxed mb-2.5">
+                  Com <strong class="text-gh-text">Rebase &amp; Merge</strong>, os hashes permanecem lineares. Já o <strong class="text-gh-yellow">Squash &amp; Merge</strong> gera um <strong class="text-gh-text">novo commit hash (S1)</strong> na <span class="gh-branch-ref text-[11px]">main</span> que substitui os commits originais do PR #1.
+                </p>
+                <p class="text-xs text-gh-muted leading-relaxed mb-3.5">
+                  Resultado: o <strong class="text-gh-text">PR #2</strong> ainda carrega os commits antigos do PR #1 no histórico, gerando <strong class="text-gh-red">conflitos fantasmas</strong> ou diffs duplicados!
+                </p>
+
+                <!-- Comando Salvador -->
+                <div class="bg-gh-card border border-gh-border rounded-md p-3.5 font-mono text-xs space-y-1.5">
+                  <div class="text-gh-yellow font-sans font-semibold text-xs mb-1">Como resolver após Squash &amp; Merge do PR #1:</div>
+                  <div class="text-gh-muted"># 1. Atualize a main local</div>
+                  <div class="text-gh-text">git fetch origin main</div>
+                  <div class="text-gh-muted"># 2. Transplante apenas os commits do PR #2 em diante:</div>
+                  <div class="text-gh-green font-semibold">git rebase --onto origin/main feat/db feat/ui</div>
+                  <div class="text-gh-muted"># 3. Com rebase.updateRefs=true, feat/api e feat/ui atualizam juntas!</div>
+                  <div class="text-gh-purple">git push --force-with-lease origin feat/api feat/ui</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 10: SIMULADOR INTERATIVO 4 — FLUXO DE MERGE
+           ==================================================================== -->
+      <section data-prevent-swipe>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-gh-purple">Simulador Interativo 4</span>
+            <h2 class="text-2xl font-bold text-gh-text">Fluxo de Merge: Bottom-Up vs Erro</h2>
+          </div>
+
+          <!-- Seletor de Estratégia + Reset -->
+          <div class="flex items-center gap-2.5">
+            <div class="gh-segmented">
+              <button id="sim4-strat-rebase" onclick="sim4SetStrategy('rebase'); this.blur();" class="gh-segmented-btn font-mono">
+                Rebase &amp; Merge
+              </button>
+              <button id="sim4-strat-squash" onclick="sim4SetStrategy('squash'); this.blur();" class="gh-segmented-btn font-mono">
+                Squash &amp; Merge
+              </button>
+            </div>
+            <button onclick="sim4Reset(); this.blur();" class="gh-btn">
+              ↺ Resetar
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner de Feedback Educativo (Primer Flash) -->
+        <div id="sim4-feedback" class="mb-3 px-4 py-2.5 rounded-md border text-xs flex items-center gap-2.5 transition-all">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Área Principal: 3 Cards de PR + Mini-Log -->
+        <div class="grid grid-cols-12 gap-4 h-[420px]">
+          <!-- Cards da Stack -->
+          <div class="col-span-8 flex flex-col justify-between gap-2.5">
+            <div id="sim4-prs-container" class="gh-box divide-y divide-gh-border overflow-hidden">
+              <!-- Preenchido via JS -->
+            </div>
+
+            <!-- Barra da Branch main -->
+            <div class="gh-box-subtle px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="gh-branch-ref">main</span>
+                <span class="text-xs text-gh-muted">Histórico integrado:</span>
+              </div>
+              <div id="sim4-main-commits" class="flex items-center gap-1.5 font-mono text-[11px]">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel Lateral: Log de Eventos do GitHub & Git -->
+          <div class="col-span-4 gh-box flex flex-col overflow-hidden">
+            <div class="gh-box-header flex items-center justify-between">
+              <span class="text-xs font-semibold text-gh-text">Activity Log</span>
+              <span id="sim4-strat-badge" class="text-[11px] font-mono text-gh-blue"></span>
+            </div>
+            <div id="sim4-log" class="flex-1 overflow-y-auto gh-scroll font-mono text-[11px] space-y-2 p-3">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 11: ECOSSISTEMA E FERRAMENTAS
+           ==================================================================== -->
+      <section>
+        <div class="mb-4 border-b border-gh-border pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-gh-blue">06 • Ecossistema</span>
+          <h2 class="text-3xl font-bold text-gh-text mt-1">Ferramentas para Stacked PRs</h2>
+          <p class="text-sm text-gh-muted mt-1">Você pode começar hoje só com Git nativo ou adotar CLIs especializadas conforme o time escala.</p>
+        </div>
+
+        <!-- 5 Cards de Ferramentas Primer -->
+        <div class="grid grid-cols-5 gap-3 mb-4">
+          <div class="gh-box-subtle p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-base">🌿</span>
+                <span class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono">Nativo</span>
+              </div>
+              <h3 class="text-sm font-semibold text-gh-text mb-1">Git Puro</h3>
+              <p class="text-[11px] font-mono text-gh-blue mb-2">rebase.updateRefs</p>
+              <p class="text-xs text-gh-muted leading-relaxed">Zero dependências extras. Funciona em qualquer máquina com Git 2.38+.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gh-border text-[11px] text-gh-green font-medium">Ideal p/ stacks de 2–3 PRs</div>
+          </div>
+
+          <div class="gh-box-subtle p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-base">💎</span>
+                <span class="gh-pill bg-gh-purple/15 text-gh-purple border border-gh-purple/40 font-mono">CLI + Web</span>
+              </div>
+              <h3 class="text-sm font-semibold text-gh-text mb-1">Graphite</h3>
+              <p class="text-[11px] font-mono text-gh-blue mb-2">gt create / gt submit</p>
+              <p class="text-xs text-gh-muted leading-relaxed">CLI ergonômica + dashboard de review, merge queue e restack em 1 comando.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gh-border text-[11px] text-gh-purple font-medium">Melhor DX para times</div>
+          </div>
+
+          <div class="gh-box-subtle p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-base">🌶️</span>
+                <span class="gh-pill bg-gh-blue/15 text-gh-blue border border-gh-blue/40 font-mono">Open Source</span>
+              </div>
+              <h3 class="text-sm font-semibold text-gh-text mb-1">git-spice</h3>
+              <p class="text-[11px] font-mono text-gh-blue mb-2">gs stack submit</p>
+              <p class="text-xs text-gh-muted leading-relaxed">Binário em Go super rápido. Cria tabelas nos PRs e integra com GitHub/GitLab.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gh-border text-[11px] text-gh-blue font-medium">Alternativa OSS ao gt</div>
+          </div>
+
+          <div class="gh-box-subtle p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-base">⚙️</span>
+                <span class="gh-pill bg-gh-bg text-gh-muted border border-gh-border font-mono">Power User</span>
+              </div>
+              <h3 class="text-sm font-semibold text-gh-text mb-1">ghstack / branchless</h3>
+              <p class="text-[11px] font-mono text-gh-blue mb-2">1 commit = 1 PR</p>
+              <p class="text-xs text-gh-muted leading-relaxed">Inspirados no Phabricator (Meta). Automatizam criação e sync por commit.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gh-border text-[11px] text-gh-muted font-medium">Fluxo commit-centric</div>
+          </div>
+
+          <div class="gh-box-subtle p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-base">🥋</span>
+                <span class="gh-pill bg-gh-yellow/15 text-gh-yellow border border-gh-yellow/40 font-mono">Next-Gen</span>
+              </div>
+              <h3 class="text-sm font-semibold text-gh-text mb-1">Jujutsu (jj)</h3>
+              <p class="text-[11px] font-mono text-gh-blue mb-2">jj new / jj squash</p>
+              <p class="text-xs text-gh-muted leading-relaxed">Compatível com repos Git. Rebase automático em descendentes por design.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gh-border text-[11px] text-gh-yellow font-medium">O futuro do empilhamento</div>
+          </div>
+        </div>
+
+        <!-- Guia de Decisão -->
+        <div class="gh-box p-4 flex items-center gap-3">
+          <span class="text-lg">🧭</span>
+          <div>
+            <div class="text-sm font-semibold text-gh-text">Quando usar Git puro vs CLI especializada?</div>
+            <p class="text-xs text-gh-muted mt-0.5">
+              Comece com <strong class="text-gh-green">Git nativo (<code class="font-mono">rebase.updateRefs</code>)</strong> para dominar os fundamentos. Adote <strong class="text-gh-purple">Graphite</strong> ou <strong class="text-gh-blue">git-spice</strong> quando stacks de 4+ PRs virarem rotina diária no time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SLIDE 12: CHECKLIST PRÁTICO PARA O TIME
+           ==================================================================== -->
+      <section data-prevent-swipe>
+        <div class="flex items-center justify-between mb-4 border-b border-gh-border pb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-gh-green">07 • Plano de Ação</span>
+            <h2 class="text-3xl font-bold text-gh-text mt-1">Checklist Prático para o Time</h2>
+            <p class="text-sm text-gh-muted mt-1">Tasklist estilo GitHub Issues — marque conforme o time adota o fluxo:</p>
+          </div>
+
+          <!-- Progresso -->
+          <div class="gh-box-subtle px-4 py-2.5 min-w-[230px]">
+            <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+              <span class="text-gh-muted">Tasks concluídas</span>
+              <span id="check-percent" class="text-gh-text font-semibold">0 of 5</span>
+            </div>
+            <div class="w-full h-2 bg-gh-bg rounded-full overflow-hidden">
+              <div id="check-bar" class="h-full bg-gh-green transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista Interativa de Checkboxes (GitHub Tasklist Box) -->
+        <div class="gh-box divide-y divide-gh-border mb-4 overflow-hidden" id="checklist-container">
+          <label class="checklist-item flex items-center gap-3.5 bg-gh-bg hover:bg-gh-card px-4 py-3 cursor-pointer transition-colors">
+            <input type="checkbox" onchange="updateChecklist(); this.blur();" class="w-4 h-4 rounded accent-[#238636] cursor-pointer" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold text-gh-text">1. Ativar <code class="font-mono text-gh-blue text-xs bg-gh-card px-1.5 py-0.5 rounded border border-gh-border">git config --global rebase.updateRefs true</code></div>
+              <div class="text-xs text-gh-muted">Garante que rebases atualizem todas as branches intermediárias automaticamente.</div>
+            </div>
+          </label>
+
+          <label class="checklist-item flex items-center gap-3.5 bg-gh-bg hover:bg-gh-card px-4 py-3 cursor-pointer transition-colors">
+            <input type="checkbox" onchange="updateChecklist(); this.blur();" class="w-4 h-4 rounded accent-[#238636] cursor-pointer" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold text-gh-text">2. Habilitar <em>"Automatically delete head branches"</em> no GitHub</div>
+              <div class="text-xs text-gh-muted">Indispensável para o GitHub fazer o retargeting automático do próximo PR para <span class="gh-branch-ref text-[11px]">main</span>.</div>
+            </div>
+          </label>
+
+          <label class="checklist-item flex items-center gap-3.5 bg-gh-bg hover:bg-gh-card px-4 py-3 cursor-pointer transition-colors">
+            <input type="checkbox" onchange="updateChecklist(); this.blur();" class="w-4 h-4 rounded accent-[#238636] cursor-pointer" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold text-gh-text">3. Padronizar títulos (<code class="font-mono text-xs">[1/N]</code>) e tabela de navegação na descrição</div>
+              <div class="text-xs text-gh-muted">Dá contexto imediato aos revisores sobre o tamanho e a ordem da stack.</div>
+            </div>
+          </label>
+
+          <label class="checklist-item flex items-center gap-3.5 bg-gh-bg hover:bg-gh-card px-4 py-3 cursor-pointer transition-colors">
+            <input type="checkbox" onchange="updateChecklist(); this.blur();" class="w-4 h-4 rounded accent-[#238636] cursor-pointer" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold text-gh-text">4. Acordar revisão e merge sempre <span class="text-gh-purple">Bottom-Up</span></div>
+              <div class="text-xs text-gh-muted">Começar sempre pelo PR #1 e conferir a base branch antes de aprovar qualquer diff.</div>
+            </div>
+          </label>
+
+          <label class="checklist-item flex items-center gap-3.5 bg-gh-bg hover:bg-gh-card px-4 py-3 cursor-pointer transition-colors">
+            <input type="checkbox" onchange="updateChecklist(); this.blur();" class="w-4 h-4 rounded accent-[#238636] cursor-pointer" />
+            <div class="flex-1">
+              <div class="text-sm font-semibold text-gh-text">5. Definir política de merge (Rebase &amp; Merge ou Squash + <code class="font-mono text-xs">rebase --onto</code>)</div>
+              <div class="text-xs text-gh-muted">Evita conflitos fantasmas e mantém o histórico do repositório previsível.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Rodapé de Encerramento -->
+        <div id="check-footer" class="gh-box-subtle px-4 py-3 flex items-center justify-between text-xs">
+          <span class="text-gh-muted">PRs pequenos = Reviews rápidos + Código mais seguro.</span>
+          <span id="check-badge" class="font-mono text-gh-blue font-semibold">🚀 Pronto para empilhar!</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Reveal.js Core JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+
+  <script>
+    /* ==========================================================================
+       ÍCONES OCTICONS INLINE (REUTILIZÁVEIS NOS SIMULADORES)
+       ========================================================================== */
+    const ICON_PR_OPEN = `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg>`;
+    const ICON_PR_MERGED = `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"></path></svg>`;
+    const ICON_CHECK = `<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg>`;
+
+    /* ==========================================================================
+       INICIALIZAÇÃO DO REVEAL.JS
+       ========================================================================== */
+    function initReveal() {
+      try {
+        // Desabilita hash/history para evitar SecurityError no history.replaceState em ambientes sandboxed (blob:)
+        Reveal.initialize({
+          width: 1280,
+          height: 720,
+          margin: 0.04,
+          minScale: 0.2,
+          maxScale: 2.0,
+          hash: false,
+          history: false,
+          controls: true,
+          progress: true,
+          slideNumber: 'c/t',
+          center: true,
+          transition: 'slide',
+          keyboard: true,
+          overview: true,
+          touch: true
+        }).catch((err) => {
+          console.error('Erro assíncrono ao inicializar Reveal.js:', err);
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar Reveal.js:', err);
+      }
+    }
+
+    /* ==========================================================================
+       SIMULADOR 1: CONSTRUINDO UMA STACK
+       ========================================================================== */
+    let sim1CurrentStep = 0;
+
+    const sim1Data = [
+      {
+        step: 1,
+        branch: 'feat/db',
+        base: 'main',
+        prNum: '#101',
+        title: '[1/3] feat: criar schema de pedidos',
+        commitHash: 'a1b2c3',
+        commitMsg: 'feat(db): add orders table migration',
+        lines: '+140 -0',
+        files: '2 arquivos',
+        color: '#3fb950',
+        cmds: [
+          'git checkout -b feat/db main',
+          'git commit -m "feat(db): add orders table migration"',
+          'git push -u origin feat/db',
+          'gh pr create --base main --title "[1/3] feat: DB schema"'
+        ]
+      },
+      {
+        step: 2,
+        branch: 'feat/api',
+        base: 'feat/db',
+        prNum: '#102',
+        title: '[2/3] feat: endpoint POST /orders',
+        commitHash: 'd4e5f6',
+        commitMsg: 'feat(api): create POST /orders handler',
+        lines: '+180 -12',
+        files: '3 arquivos',
+        color: '#58a6ff',
+        cmds: [
+          'git checkout -b feat/api feat/db',
+          'git commit -m "feat(api): create POST /orders handler"',
+          'git push -u origin feat/api',
+          'gh pr create --base feat/db --title "[2/3] feat: API endpoint"'
+        ]
+      },
+      {
+        step: 3,
+        branch: 'feat/ui',
+        base: 'feat/api',
+        prNum: '#103',
+        title: '[3/3] feat: tela de checkout',
+        commitHash: 'g7h8i9',
+        commitMsg: 'feat(ui): add CheckoutForm component',
+        lines: '+155 -8',
+        files: '3 arquivos',
+        color: '#a371f7',
+        cmds: [
+          'git checkout -b feat/ui feat/api',
+          'git commit -m "feat(ui): add CheckoutForm component"',
+          'git push -u origin feat/ui',
+          'gh pr create --base feat/api --title "[3/3] feat: Checkout UI"'
+        ]
+      }
+    ];
+
+    function sim1Render() {
+      const svg = document.getElementById('sim1-svg');
+      const term = document.getElementById('sim1-terminal');
+      const prsEl = document.getElementById('sim1-prs');
+      const headBadge = document.getElementById('sim1-head-badge');
+      const prCount = document.getElementById('sim1-pr-count');
+
+      // Atualiza estado dos botões
+      document.getElementById('sim1-btn-1').disabled = sim1CurrentStep >= 1;
+      document.getElementById('sim1-btn-2').disabled = sim1CurrentStep !== 1;
+      document.getElementById('sim1-btn-3').disabled = sim1CurrentStep !== 2;
+
+      const activeBranch = sim1CurrentStep === 0 ? 'main' : sim1Data[sim1CurrentStep - 1].branch;
+      headBadge.textContent = `HEAD → ${activeBranch}`;
+      prCount.textContent = `${sim1CurrentStep}`;
+
+      // 1. Renderiza Grafo SVG
+      const nodes = [
+        { y: 335, label: 'main', hash: '00f1a2', color: '#8b949e', visible: true, isHead: sim1CurrentStep === 0 },
+        { y: 240, label: 'feat/db', hash: 'a1b2c3', color: '#3fb950', visible: sim1CurrentStep >= 1, isHead: sim1CurrentStep === 1 },
+        { y: 145, label: 'feat/api', hash: 'd4e5f6', color: '#58a6ff', visible: sim1CurrentStep >= 2, isHead: sim1CurrentStep === 2 },
+        { y: 50,  label: 'feat/ui', hash: 'g7h8i9', color: '#a371f7', visible: sim1CurrentStep >= 3, isHead: sim1CurrentStep === 3 }
+      ];
+
+      let svgHtml = '';
+      // Arestas entre commits visíveis
+      for (let i = 1; i < nodes.length; i++) {
+        if (nodes[i].visible) {
+          svgHtml += `
+            <line x1="65" y1="${nodes[i - 1].y - 14}" x2="65" y2="${nodes[i].y + 14}"
+                  stroke="${nodes[i].color}" stroke-width="3" stroke-linecap="round" />
+            <polygon points="65,${nodes[i - 1].y - 14} 59,${nodes[i - 1].y - 24} 71,${nodes[i - 1].y - 24}"
+                     fill="${nodes[i].color}" />
+          `;
+        }
+      }
+
+      // Nós
+      nodes.forEach((n) => {
+        if (!n.visible) {
+          svgHtml += `
+            <circle cx="65" cy="${n.y}" r="11" fill="none" stroke="#30363d" stroke-width="2" stroke-dasharray="4 4" />
+            <text x="95" y="${n.y + 4}" fill="#484f58" font-family="JetBrains Mono" font-size="11">aguardando ${n.label}...</text>
+          `;
+        } else {
+          svgHtml += `
+            <g class="anim-pop">
+              <circle cx="65" cy="${n.y}" r="14" fill="#0d1117" stroke="${n.color}" stroke-width="3.5" />
+              <circle cx="65" cy="${n.y}" r="5" fill="${n.color}" />
+              <rect x="92" y="${n.y - 17}" width="112" height="34" rx="8" fill="#0d1117" stroke="${n.color}" stroke-width="1.5" />
+              <text x="104" y="${n.y - 1}" fill="#e6edf3" font-family="JetBrains Mono" font-size="12" font-weight="700">${n.label}</text>
+              <text x="104" y="${n.y + 12}" fill="#8b949e" font-family="JetBrains Mono" font-size="10">${n.hash}</text>
+              ${n.isHead ? `
+                <rect x="214" y="${n.y - 11}" width="54" height="22" rx="6" fill="rgba(88,166,255,0.2)" stroke="#58a6ff" stroke-width="1" />
+                <text x="241" y="${n.y + 4}" text-anchor="middle" fill="#58a6ff" font-family="JetBrains Mono" font-size="10" font-weight="700">HEAD</text>
+              ` : ''}
+            </g>
+          `;
+        }
+      });
+      svg.innerHTML = svgHtml;
+
+      // 2. Renderiza Terminal
+      if (sim1CurrentStep === 0) {
+        term.innerHTML = `
+          <div class="text-gh-muted">$ git status</div>
+          <div class="text-gh-text">On branch <span class="text-gh-blue">main</span></div>
+          <div class="text-gh-muted">nothing to commit, working tree clean</div>
+          <div class="mt-4 p-2.5 rounded-lg bg-gh-card border border-gh-border text-[11px] text-gh-muted">
+            👆 Clique em <strong class="text-gh-green">1. Criar PR #1 (feat/db)</strong> acima para iniciar a stack.
+          </div>
+        `;
+      } else {
+        let termHtml = '';
+        for (let i = 0; i < sim1CurrentStep; i++) {
+          const item = sim1Data[i];
+          termHtml += `
+            <div class="p-2.5 rounded-lg bg-gh-card/80 border border-gh-border/80 anim-pop">
+              <div class="text-[10px] font-semibold mb-1" style="color:${item.color}"># Passo ${item.step}: ${item.branch} (base: ${item.base})</div>
+              ${item.cmds.map(c => `<div class="text-[11px] text-gh-text leading-relaxed"><span class="text-gh-green">$</span> ${c}</div>`).join('')}
+            </div>
+          `;
+        }
+        term.innerHTML = termHtml;
+        term.scrollTop = term.scrollHeight;
+      }
+
+      // 3. Renderiza Cards de PRs (Estilo lista de PRs do GitHub)
+      if (sim1CurrentStep === 0) {
+        prsEl.innerHTML = `
+          <div class="p-6 text-center text-xs text-gh-muted">
+            <div class="text-lg mb-2 opacity-60">📭</div>
+            Nenhum Pull Request aberto ainda.<br/>Crie o PR #1 para iniciar a pilha.
+          </div>
+        `;
+      } else {
+        let prsHtml = '';
+        for (let i = sim1CurrentStep - 1; i >= 0; i--) {
+          const item = sim1Data[i];
+          const [addStr, delStr] = item.lines.split(' ');
+          prsHtml += `
+            <div class="p-3.5 bg-gh-bg hover:bg-gh-card/60 transition-colors anim-pop">
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-gh-green mt-0.5">${ICON_PR_OPEN}</span>
+                  <span class="text-xs font-semibold text-gh-text">${item.title}</span>
+                </div>
+                <span class="text-[11px] font-mono text-gh-muted shrink-0">${item.prNum}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono pl-5">
+                <div class="flex items-center gap-1 text-gh-muted">
+                  <span class="gh-branch-ref text-[10px]">${item.branch}</span>
+                  <span>→</span>
+                  <span class="gh-branch-ref text-[10px]">${item.base}</span>
+                </div>
+                <div>
+                  <span class="text-gh-green font-semibold">${addStr}</span>
+                  <span class="text-gh-red font-semibold ml-1">${delStr}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        prsEl.innerHTML = prsHtml;
+      }
+    }
+
+    function sim1Step(step) {
+      if (step === sim1CurrentStep + 1) {
+        sim1CurrentStep = step;
+        sim1Render();
+      }
+    }
+
+    function sim1Reset() {
+      sim1CurrentStep = 0;
+      sim1Render();
+    }
+
+    /* ==========================================================================
+       SIMULADOR 2: REBASE EM CASCATA (--update-refs)
+       ========================================================================== */
+    let sim2CurrentStep = 0; // 0: inicial, 1: fix em feat/db, 2: rebase --update-refs, 3: push --force-with-lease
+
+    function sim2Step(step) {
+      if (step === sim2CurrentStep + 1) {
+        sim2CurrentStep = step;
+        sim2Render();
+      }
+    }
+
+    function sim2Reset() {
+      sim2CurrentStep = 0;
+      sim2Render();
+    }
+
+    function sim2Render() {
+      const svg = document.getElementById('sim2-svg');
+      const statusPill = document.getElementById('sim2-status-pill');
+      const branchesList = document.getElementById('sim2-branches-list');
+      const explain = document.getElementById('sim2-explain');
+
+      document.getElementById('sim2-btn-1').disabled = sim2CurrentStep >= 1;
+      document.getElementById('sim2-btn-2').disabled = sim2CurrentStep !== 1;
+      document.getElementById('sim2-btn-3').disabled = sim2CurrentStep !== 2;
+
+      // Atualiza pill de status
+      if (sim2CurrentStep === 0) {
+        statusPill.className = 'gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40 font-mono';
+        statusPill.textContent = 'Stack Sincronizada';
+      } else if (sim2CurrentStep === 1) {
+        statusPill.className = 'gh-pill bg-gh-yellow/15 text-gh-yellow border border-gh-yellow/50 font-mono';
+        statusPill.textContent = 'Desalinhada (PR #2 e #3 obsoletos)';
+      } else if (sim2CurrentStep === 2) {
+        statusPill.className = 'gh-pill bg-gh-blue/15 text-gh-blue border border-gh-blue/40 font-mono';
+        statusPill.textContent = 'Rebased Local (Pronto p/ Push)';
+      } else {
+        statusPill.className = 'gh-pill bg-gh-purple/15 text-gh-purple border border-gh-purple/40 font-mono';
+        statusPill.textContent = 'GitHub 100% Atualizado';
+      }
+
+      // Renderiza SVG do Grafo de Commits
+      let svgHtml = '';
+      if (sim2CurrentStep === 0) {
+        svgHtml = `
+          <line x1="80" y1="190" x2="540" y2="190" stroke="#30363d" stroke-width="4" stroke-linecap="round" />
+          <!-- main -->
+          <circle cx="80" cy="190" r="14" fill="#0d1117" stroke="#848d97" stroke-width="3" />
+          <text x="80" y="194" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, monospace" font-size="11" font-weight="700">m0</text>
+          <rect x="46" y="216" width="68" height="24" rx="6" fill="#161b22" stroke="#30363d" />
+          <text x="80" y="232" text-anchor="middle" fill="#848d97" font-family="ui-monospace, monospace" font-size="11">main</text>
+
+          <!-- c1 feat/db -->
+          <circle cx="220" cy="190" r="14" fill="#0d1117" stroke="#3fb950" stroke-width="3" />
+          <text x="220" y="194" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c1</text>
+          <rect x="180" y="138" width="80" height="24" rx="6" fill="rgba(63,185,80,0.15)" stroke="#3fb950" />
+          <text x="220" y="154" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/db</text>
+
+          <!-- c2 feat/api -->
+          <circle cx="380" cy="190" r="14" fill="#0d1117" stroke="#58a6ff" stroke-width="3" />
+          <text x="380" y="194" text-anchor="middle" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c2</text>
+          <rect x="336" y="138" width="88" height="24" rx="6" fill="rgba(88,166,255,0.15)" stroke="#58a6ff" />
+          <text x="380" y="154" text-anchor="middle" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/api</text>
+
+          <!-- c3 feat/ui -->
+          <circle cx="540" cy="190" r="14" fill="#0d1117" stroke="#a371f7" stroke-width="3" />
+          <text x="540" y="194" text-anchor="middle" fill="#a371f7" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c3</text>
+          <rect x="500" y="138" width="80" height="24" rx="6" fill="rgba(163,113,247,0.15)" stroke="#a371f7" />
+          <text x="540" y="154" text-anchor="middle" fill="#a371f7" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/ui</text>
+        `;
+      } else if (sim2CurrentStep === 1) {
+        svgHtml = `
+          <!-- Linha principal antiga (c1 -> c2 -> c3) -->
+          <line x1="80" y1="210" x2="200" y2="210" stroke="#30363d" stroke-width="4" />
+          <path d="M 200 210 C 245 210, 255 120, 320 120 L 490 120" fill="none" stroke="#d29922" stroke-width="3" stroke-dasharray="6 5" />
+          <!-- Novo caminho do fix (c1 -> fix) -->
+          <path d="M 200 210 C 245 210, 255 275, 320 275" fill="none" stroke="#3fb950" stroke-width="4" />
+
+          <!-- m0 -->
+          <circle cx="80" cy="210" r="14" fill="#0d1117" stroke="#848d97" stroke-width="3" />
+          <text x="80" y="214" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, monospace" font-size="11" font-weight="700">m0</text>
+          <text x="80" y="246" text-anchor="middle" fill="#848d97" font-family="ui-monospace, monospace" font-size="11">main</text>
+
+          <!-- c1 -->
+          <circle cx="200" cy="210" r="14" fill="#0d1117" stroke="#3fb950" stroke-width="3" />
+          <text x="200" y="214" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c1</text>
+
+          <!-- fix (novo feat/db) -->
+          <g class="anim-pop">
+            <circle cx="320" cy="275" r="16" fill="#0d1117" stroke="#d29922" stroke-width="3.5" />
+            <text x="320" y="279" text-anchor="middle" fill="#d29922" font-family="ui-monospace, monospace" font-size="10" font-weight="700">fix</text>
+            <rect x="276" y="302" width="88" height="24" rx="6" fill="rgba(63,185,80,0.18)" stroke="#3fb950" />
+            <text x="320" y="318" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="11" font-weight="700">feat/db</text>
+          </g>
+
+          <!-- c2 antigo -->
+          <circle cx="340" cy="120" r="14" fill="#0d1117" stroke="#58a6ff" stroke-width="3" opacity="0.85" />
+          <text x="340" y="124" text-anchor="middle" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c2</text>
+          <rect x="296" y="68" width="88" height="24" rx="6" fill="rgba(210,153,34,0.15)" stroke="#d29922" />
+          <text x="340" y="84" text-anchor="middle" fill="#d29922" font-family="ui-monospace, monospace" font-size="11">feat/api ⚠️</text>
+
+          <!-- c3 antigo -->
+          <circle cx="490" cy="120" r="14" fill="#0d1117" stroke="#a371f7" stroke-width="3" opacity="0.85" />
+          <text x="490" y="124" text-anchor="middle" fill="#a371f7" font-family="ui-monospace, monospace" font-size="11" font-weight="700">c3</text>
+          <rect x="446" y="68" width="88" height="24" rx="6" fill="rgba(210,153,34,0.15)" stroke="#d29922" />
+          <text x="490" y="84" text-anchor="middle" fill="#d29922" font-family="ui-monospace, monospace" font-size="11">feat/ui ⚠️</text>
+        `;
+      } else {
+        const syncedColor = sim2CurrentStep === 3 ? '#3fb950' : '#58a6ff';
+        svgHtml = `
+          <!-- Histórico antigo (fantasma) -->
+          <path d="M 170 215 C 210 215, 225 100, 290 100 L 420 100" fill="none" stroke="#30363d" stroke-width="2" stroke-dasharray="4 4" opacity="0.55" />
+          <circle cx="290" cy="100" r="11" fill="#0d1117" stroke="#484f58" stroke-width="2" opacity="0.5" />
+          <text x="290" y="104" text-anchor="middle" fill="#484f58" font-family="ui-monospace, monospace" font-size="10">c2</text>
+          <circle cx="420" cy="100" r="11" fill="#0d1117" stroke="#484f58" stroke-width="2" opacity="0.5" />
+          <text x="420" y="104" text-anchor="middle" fill="#484f58" font-family="ui-monospace, monospace" font-size="10">c3</text>
+          <text x="355" y="76" text-anchor="middle" fill="#848d97" font-family="ui-monospace, monospace" font-size="10">commits antigos substituídos</text>
+
+          <!-- Nova linha linear -->
+          <line x1="65" y1="215" x2="565" y2="215" stroke="${syncedColor}" stroke-width="4" stroke-linecap="round" />
+
+          <!-- m0 -->
+          <circle cx="65" cy="215" r="13" fill="#0d1117" stroke="#848d97" stroke-width="3" />
+          <text x="65" y="219" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, monospace" font-size="10" font-weight="700">m0</text>
+          <text x="65" y="248" text-anchor="middle" fill="#848d97" font-family="ui-monospace, monospace" font-size="11">main</text>
+
+          <!-- c1 -->
+          <circle cx="170" cy="215" r="13" fill="#0d1117" stroke="#3fb950" stroke-width="3" />
+          <text x="170" y="219" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="10" font-weight="700">c1</text>
+
+          <!-- fix (feat/db) -->
+          <circle cx="290" cy="215" r="14" fill="#0d1117" stroke="#3fb950" stroke-width="3" />
+          <text x="290" y="219" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="10" font-weight="700">fix</text>
+          <rect x="250" y="245" width="80" height="24" rx="6" fill="rgba(63,185,80,0.15)" stroke="#3fb950" />
+          <text x="290" y="261" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/db</text>
+
+          <!-- c2' (feat/api) -->
+          <g class="anim-pop">
+            <circle cx="425" cy="215" r="15" fill="#0d1117" stroke="#58a6ff" stroke-width="3.5" />
+            <text x="425" y="219" text-anchor="middle" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="10" font-weight="700">c2'</text>
+            <rect x="381" y="245" width="88" height="24" rx="6" fill="rgba(88,166,255,0.15)" stroke="#58a6ff" />
+            <text x="425" y="261" text-anchor="middle" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/api</text>
+          </g>
+
+          <!-- c3' (feat/ui) -->
+          <g class="anim-pop">
+            <circle cx="565" cy="215" r="15" fill="#0d1117" stroke="#a371f7" stroke-width="3.5" />
+            <text x="565" y="219" text-anchor="middle" fill="#a371f7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">c3'</text>
+            <rect x="525" y="245" width="80" height="24" rx="6" fill="rgba(163,113,247,0.15)" stroke="#a371f7" />
+            <text x="565" y="261" text-anchor="middle" fill="#a371f7" font-family="ui-monospace, monospace" font-size="11" font-weight="600">feat/ui</text>
+          </g>
+        `;
+      }
+      svg.innerHTML = svgHtml;
+
+      // Lista de branches na lateral
+      const branchStates = [
+        {
+          name: 'feat/db',
+          pr: 'PR #1',
+          hash: sim2CurrentStep === 0 ? 'c1' : 'fix',
+          status: sim2CurrentStep === 0 ? 'Synced' : (sim2CurrentStep < 3 ? 'Local ahead' : 'Synced'),
+          ok: sim2CurrentStep === 0 || sim2CurrentStep === 3
+        },
+        {
+          name: 'feat/api',
+          pr: 'PR #2',
+          hash: sim2CurrentStep < 2 ? 'c2' : "c2'",
+          status: sim2CurrentStep === 1 ? 'Base obsoleta!' : (sim2CurrentStep === 2 ? 'Rebased (local)' : 'Synced'),
+          ok: sim2CurrentStep === 0 || sim2CurrentStep === 3
+        },
+        {
+          name: 'feat/ui',
+          pr: 'PR #3',
+          hash: sim2CurrentStep < 2 ? 'c3' : "c3'",
+          status: sim2CurrentStep === 1 ? 'Base obsoleta!' : (sim2CurrentStep === 2 ? 'Rebased (local)' : 'Synced'),
+          ok: sim2CurrentStep === 0 || sim2CurrentStep === 3
+        }
+      ];
+
+      branchesList.innerHTML = branchStates.map(b => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-md bg-gh-bg border border-gh-border text-xs font-mono">
+          <div class="flex items-center gap-2">
+            <span class="gh-branch-ref text-[11px]">${b.name}</span>
+            <span class="text-gh-muted">@ ${b.hash}</span>
+          </div>
+          <span class="${b.ok ? 'text-gh-green' : 'text-gh-yellow'} text-[11px] font-semibold">${b.status}</span>
+        </div>
+      `).join('');
+
+      // Card de Explicação em Tempo Real
+      const explanations = [
+        {
+          title: 'Estado Inicial: Stack Linear',
+          body: 'Todas as 3 branches estão alinhadas e sincronizadas com o GitHub. Agora imagine que o revisor pediu uma correção na migration do <strong>PR #1 (feat/db)</strong>.',
+          cmd: '# Clique em "1. Aplicar Fix no PR #1" acima'
+        },
+        {
+          title: 'Passo 1: Novo Commit na Base (Divergência)',
+          body: 'O commit <code class="font-mono text-gh-yellow">fix</code> foi adicionado em <span class="gh-branch-ref text-[11px]">feat/db</span>. Porém <span class="gh-branch-ref text-[11px]">feat/api</span> e <span class="gh-branch-ref text-[11px]">feat/ui</span> ainda apontam para o antigo <code class="font-mono">c1</code>!',
+          cmd: '$ git checkout feat/db && git commit -m "fix(db): add index"'
+        },
+        {
+          title: 'Passo 2: A Mágica do --update-refs',
+          body: 'Rodando um único rebase a partir do topo (<span class="gh-branch-ref text-[11px]">feat/ui</span>), o Git recriou <code class="font-mono">c2\'</code> e <code class="font-mono">c3\'</code> em cima de <code class="font-mono">fix</code> e <strong>moveu o ponteiro de feat/api automaticamente</strong>!',
+          cmd: '$ git checkout feat/ui && git rebase --update-refs feat/db'
+        },
+        {
+          title: 'Passo 3: Push Seguro em Lote',
+          body: 'Como os hashes mudaram (<code class="font-mono">c2 → c2\'</code>), usamos <code class="font-mono text-gh-purple">--force-with-lease</code> para atualizar os 3 PRs no GitHub sem risco de sobrescrever trabalho de colegas.',
+          cmd: '$ git push --force-with-lease origin feat/db feat/api feat/ui'
+        }
+      ];
+
+      const cur = explanations[sim2CurrentStep];
+      explain.innerHTML = `
+        <div>
+          <div class="text-xs font-semibold text-gh-text mb-1.5">${cur.title}</div>
+          <p class="text-xs text-gh-muted leading-relaxed">${cur.body}</p>
+        </div>
+        <div class="mt-3 bg-gh-bg border border-gh-border rounded-md p-2.5 font-mono text-[11px] text-gh-green">
+          ${cur.cmd}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       SIMULADOR 3: VISÃO DO REVISOR NO GITHUB
+       ========================================================================== */
+    let sim3SelectedPR = 2;
+    let sim3BaseMode = 'correct'; // 'correct' | 'wrong'
+
+    const sim3Meta = {
+      1: {
+        num: '#101',
+        title: '[1/3] feat: criar schema de pedidos',
+        head: 'feat/db',
+        correctBase: 'main',
+        commitsCorrect: 1,
+        commitsWrong: 1
+      },
+      2: {
+        num: '#102',
+        title: '[2/3] feat: endpoint POST /orders',
+        head: 'feat/api',
+        correctBase: 'feat/db',
+        commitsCorrect: 1,
+        commitsWrong: 2
+      },
+      3: {
+        num: '#103',
+        title: '[3/3] feat: componente CheckoutForm',
+        head: 'feat/ui',
+        correctBase: 'feat/api',
+        commitsCorrect: 1,
+        commitsWrong: 3
+      }
+    };
+
+    const sim3FilesDB = [
+      { path: 'db/migrations/004_create_orders.sql', layer: 'PR #1 (DB)', color: '#3fb950', add: 85, del: 0, snippet: '+ CREATE TABLE orders (id UUID PRIMARY KEY, total_cents INT NOT NULL);' },
+      { path: 'src/models/order.model.ts', layer: 'PR #1 (DB)', color: '#3fb950', add: 55, del: 0, snippet: '+ export interface OrderEntity { id: string; totalCents: number; }' }
+    ];
+
+    const sim3FilesAPI = [
+      { path: 'src/routes/orders.controller.ts', layer: 'PR #2 (API)', color: '#58a6ff', add: 112, del: 4, snippet: '+ router.post("/orders", validateOrder, createOrderHandler);' },
+      { path: 'src/services/orders.service.ts', layer: 'PR #2 (API)', color: '#58a6ff', add: 68, del: 8, snippet: '+ export async function createOrder(dto: CreateOrderDTO) { ... }' }
+    ];
+
+    const sim3FilesUI = [
+      { path: 'src/components/CheckoutForm.tsx', layer: 'PR #3 (UI)', color: '#a371f7', add: 105, del: 6, snippet: '+ export function CheckoutForm({ onSubmit }: Props) { ... }' },
+      { path: 'src/hooks/useCreateOrder.ts', layer: 'PR #3 (UI)', color: '#a371f7', add: 50, del: 2, snippet: '+ return useMutation((payload) => api.post("/orders", payload));' }
+    ];
+
+    function sim3Render() {
+      const meta = sim3Meta[sim3SelectedPR];
+      const isPR1 = sim3SelectedPR === 1;
+      const isWrong = !isPR1 && sim3BaseMode === 'wrong';
+
+      // Atualiza abas de PR (Segmented Control Primer)
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById(`sim3-tab-${n}`);
+        btn.className = n === sim3SelectedPR
+          ? 'gh-segmented-btn active font-mono'
+          : 'gh-segmented-btn font-mono';
+      });
+
+      // Mostra/esconde toggle de base (PR #1 já tem base main por natureza)
+      const toggleWrap = document.getElementById('sim3-base-toggle-wrap');
+      if (isPR1) {
+        toggleWrap.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        toggleWrap.classList.remove('opacity-40', 'pointer-events-none');
+      }
+
+      const btnCorrect = document.getElementById('sim3-mode-correct');
+      const btnWrong = document.getElementById('sim3-mode-wrong');
+      btnCorrect.textContent = `Correta (${meta.correctBase})`;
+
+      if (!isWrong) {
+        btnCorrect.className = 'gh-segmented-btn active-green font-mono';
+        btnWrong.className = 'gh-segmented-btn font-mono';
+      } else {
+        btnCorrect.className = 'gh-segmented-btn font-mono';
+        btnWrong.className = 'gh-segmented-btn active-danger font-mono';
+      }
+
+      // Cabeçalho
+      document.getElementById('sim3-pr-title').textContent = meta.title;
+      document.getElementById('sim3-pr-num').textContent = meta.num;
+      document.getElementById('sim3-head-badge').textContent = meta.head;
+
+      const baseBadge = document.getElementById('sim3-base-badge');
+      const activeBase = isWrong ? 'main' : meta.correctBase;
+      baseBadge.textContent = activeBase;
+      baseBadge.className = isWrong ? 'gh-branch-ref gh-branch-ref-danger' : 'gh-branch-ref';
+
+      const commitsCount = isWrong ? meta.commitsWrong : meta.commitsCorrect;
+      document.getElementById('sim3-commit-count').textContent = `${commitsCount} commit${commitsCount > 1 ? 's' : ''}`;
+
+      // Seleciona arquivos do diff
+      let files = [];
+      if (sim3SelectedPR === 1) {
+        files = [...sim3FilesDB];
+      } else if (sim3SelectedPR === 2) {
+        files = isWrong ? [...sim3FilesDB, ...sim3FilesAPI] : [...sim3FilesAPI];
+      } else {
+        files = isWrong ? [...sim3FilesDB, ...sim3FilesAPI, ...sim3FilesUI] : [...sim3FilesUI];
+      }
+
+      const totalAdd = files.reduce((acc, f) => acc + f.add, 0);
+      const totalDel = files.reduce((acc, f) => acc + f.del, 0);
+
+      document.getElementById('sim3-files-count').textContent = `${files.length} files changed`;
+      document.getElementById('sim3-add-count').textContent = `+${totalAdd}`;
+      document.getElementById('sim3-del-count').textContent = `-${totalDel}`;
+
+      // Banner de alerta
+      const banner = document.getElementById('sim3-alert-banner');
+      if (isWrong) {
+        banner.classList.remove('hidden');
+        document.getElementById('sim3-alert-text').innerHTML =
+          `<strong>Erro Clássico de Base Branch!</strong> Como a base está em <span class="gh-branch-ref gh-branch-ref-danger text-[11px]">main</span> em vez de <span class="gh-branch-ref text-[11px]">${meta.correctBase}</span>, o diff misturou <strong>${files.length} arquivos</strong> de PRs anteriores!`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Renderiza lista de arquivos (GitHub Diff View autêntico)
+      const filesEl = document.getElementById('sim3-files-list');
+      filesEl.innerHTML = files.map(f => {
+        const isLeaked = isWrong && (
+          (sim3SelectedPR === 2 && f.layer.includes('#1')) ||
+          (sim3SelectedPR === 3 && !f.layer.includes('#3'))
+        );
+        return `
+          <div class="rounded-md border ${isLeaked ? 'border-gh-red/50' : 'border-gh-border'} overflow-hidden anim-pop">
+            <div class="px-3 py-2 bg-gh-card border-b ${isLeaked ? 'border-gh-red/40' : 'border-gh-border'} flex items-center justify-between text-xs font-mono">
+              <div class="flex items-center gap-2">
+                <span class="text-gh-text font-medium">${f.path}</span>
+                <span class="gh-pill border" style="background:${f.color}18; color:${f.color}; border-color:${f.color}55">
+                  ${f.layer}
+                </span>
+                ${isLeaked ? '<span class="gh-pill bg-gh-red/15 text-gh-red border border-gh-red/40">Vazado de outro PR</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-gh-green font-semibold">+${f.add}</span>
+                <span class="text-gh-red font-semibold">-${f.del}</span>
+              </div>
+            </div>
+            <div class="flex font-mono text-[11px] bg-[#2ea04326] text-[#e6edf3]">
+              <span class="px-2.5 py-1.5 text-gh-muted bg-[#2ea04333] select-none">1</span>
+              <span class="px-3 py-1.5 truncate">${f.snippet}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sim3SelectPR(num) {
+      sim3SelectedPR = num;
+      if (num === 1) sim3BaseMode = 'correct';
+      sim3Render();
+    }
+
+    function sim3SetBaseMode(mode) {
+      if (sim3SelectedPR === 1) return;
+      sim3BaseMode = mode;
+      sim3Render();
+    }
+
+    /* ==========================================================================
+       SIMULADOR 4: FLUXO DE MERGE (BOTTOM-UP VS ERRO)
+       ========================================================================== */
+    let sim4Strategy = 'rebase'; // 'rebase' | 'squash'
+    let sim4PRs = [];
+    let sim4MainHistory = [];
+    let sim4Logs = [];
+    let sim4Feedback = { type: 'info', text: '' };
+
+    function sim4InitState() {
+      sim4PRs = [
+        { id: 1, title: '[1/3] DB Schema', head: 'feat/db', base: 'main', status: 'ready', needsRebase: false },
+        { id: 2, title: '[2/3] API Endpoint', head: 'feat/api', base: 'feat/db', status: 'ready', needsRebase: false },
+        { id: 3, title: '[3/3] Frontend UI', head: 'feat/ui', base: 'feat/api', status: 'ready', needsRebase: false }
+      ];
+      sim4MainHistory = ['m0 (prod)'];
+      sim4Logs = [
+        `[${sim4Strategy === 'rebase' ? 'Rebase & Merge' : 'Squash & Merge'}] Stack aprovada e pronta. Tente mergear na ordem correta (ou teste clicar fora de ordem!).`
+      ];
+      sim4Feedback = {
+        type: 'info',
+        text: 'Todos os 3 PRs estão aprovados. Clique em "Merge PR #1" (Bottom-Up) ou teste clicar no PR #3 para ver o que acontece!'
+      };
+    }
+
+    function sim4SetStrategy(strat) {
+      sim4Strategy = strat;
+      sim4InitState();
+      sim4Render();
+    }
+
+    function sim4Reset() {
+      sim4InitState();
+      sim4Render();
+    }
+
+    function sim4TryMerge(prId) {
+      const pr = sim4PRs.find(p => p.id === prId);
+      if (!pr || pr.status === 'merged') return;
+
+      // Verifica se há algum PR abaixo ainda não mergeado (Regra Bottom-Up)
+      const lowerUnmerged = sim4PRs.find(p => p.id < prId && p.status !== 'merged');
+      if (lowerUnmerged) {
+        sim4Feedback = {
+          type: 'error',
+          text: `Bloqueado! Você tentou mergear o PR #${prId} antes do PR #${lowerUnmerged.id}. Como a base do PR #${prId} é "${pr.base}" (e não main), isso jogaria o código numa branch intermediária e quebraria a stack!`
+        };
+        sim4Logs.push(`❌ Erro: Tentativa fora de ordem no PR #${prId} (base ainda é ${pr.base}).`);
+        sim4Render();
+        return;
+      }
+
+      // Verifica se precisa de rebase --onto (no modo Squash & Merge)
+      if (pr.needsRebase) {
+        sim4Feedback = {
+          type: 'warning',
+          text: `Atenção! O PR #${prId} tem conflito potencial porque o PR anterior foi integrado via Squash (novo hash na main). Clique em "Sincronizar Stack (--onto main)" primeiro!`
+        };
+        sim4Logs.push(`⚠️ PR #${prId} precisa de git rebase --onto main antes do merge.`);
+        sim4Render();
+        return;
+      }
+
+      // Executa o merge com sucesso!
+      pr.status = 'merged';
+      const commitTag = sim4Strategy === 'squash' ? `S${pr.id} (squash)` : `c${pr.id} (PR #${pr.id})`;
+      sim4MainHistory.push(commitTag);
+      sim4Logs.push(`🟣 PR #${pr.id} (${pr.head}) mergeado na main via ${sim4Strategy === 'squash' ? 'Squash' : 'Rebase'}!`);
+      sim4Logs.push(`🗑️ Branch ${pr.head} deletada automaticamente pelo GitHub.`);
+
+      // Retargeting automático do próximo PR
+      const nextPR = sim4PRs.find(p => p.id === prId + 1);
+      if (nextPR) {
+        const oldBase = nextPR.base;
+        nextPR.base = 'main';
+        sim4Logs.push(`🔄 GitHub retargetou PR #${nextPR.id}: ${oldBase} → main.`);
+
+        if (sim4Strategy === 'squash') {
+          nextPR.needsRebase = true;
+          sim4Feedback = {
+            type: 'warning',
+            text: `PR #${pr.id} mergeado (Squash)! O GitHub mudou a base do PR #${nextPR.id} para main, mas o novo hash S${pr.id} exige "git rebase --onto main" antes de mergear o PR #${nextPR.id}.`
+          };
+        } else {
+          sim4Feedback = {
+            type: 'success',
+            text: `PR #${pr.id} mergeado na main! O GitHub deletou "${pr.head}" e mudou automaticamente a base do PR #${nextPR.id} para "main". Pode seguir para o PR #${nextPR.id}!`
+          };
+        }
+      } else {
+        sim4Feedback = {
+          type: 'success',
+          text: '🎉 Toda a stack (PR #1, #2 e #3) foi integrada na main de forma limpa e segura!'
+        };
+        sim4Logs.push('🎉 Stack 100% integrada em produção!');
+      }
+
+      sim4Render();
+    }
+
+    function sim4SyncStack(prId) {
+      const pr = sim4PRs.find(p => p.id === prId);
+      if (!pr || !pr.needsRebase) return;
+
+      pr.needsRebase = false;
+      const oldBranch = prId === 2 ? 'feat/db' : 'feat/api';
+      sim4Logs.push(`✨ $ git rebase --onto origin/main ${oldBranch} feat/ui`);
+      sim4Logs.push(`☁️ $ git push --force-with-lease`);
+      sim4Feedback = {
+        type: 'success',
+        text: `Histórico limpo! O PR #${prId} foi transplantado sobre a main atualizada (S${prId - 1}) sem conflitos fantasmas. Agora você pode mergear o PR #${prId}!`
+      };
+      sim4Render();
+    }
+
+    function sim4Render() {
+      // Botões de estratégia (Segmented Control Primer)
+      const btnRebase = document.getElementById('sim4-strat-rebase');
+      const btnSquash = document.getElementById('sim4-strat-squash');
+      if (sim4Strategy === 'rebase') {
+        btnRebase.className = 'gh-segmented-btn active font-mono';
+        btnSquash.className = 'gh-segmented-btn font-mono';
+      } else {
+        btnRebase.className = 'gh-segmented-btn font-mono';
+        btnSquash.className = 'gh-segmented-btn active font-mono';
+      }
+
+      document.getElementById('sim4-strat-badge').textContent =
+        sim4Strategy === 'rebase' ? 'Rebase & Merge' : 'Squash & Merge';
+
+      // Feedback banner (Primer Flash)
+      const fb = document.getElementById('sim4-feedback');
+      const fbStyles = {
+        info: 'bg-gh-blue/10 border-gh-blue/40 text-gh-text',
+        success: 'bg-gh-green/15 border-gh-green/40 text-gh-text',
+        warning: 'bg-gh-yellow/15 border-gh-yellow/50 text-gh-text',
+        error: 'bg-gh-red/15 border-gh-red/50 text-gh-text'
+      };
+      const fbIcons = { info: '💡', success: '✅', warning: '⚠️', error: '🛑' };
+      fb.className = `mb-3 px-4 py-2.5 rounded-md border text-xs flex items-center gap-2.5 transition-all ${fbStyles[sim4Feedback.type]}`;
+      fb.innerHTML = `<span class="text-sm">${fbIcons[sim4Feedback.type]}</span><span>${sim4Feedback.text}</span>`;
+
+      // Cards dos PRs (Lista estilo GitHub PRs)
+      const container = document.getElementById('sim4-prs-container');
+      container.innerHTML = [...sim4PRs].reverse().map(pr => {
+        const isMerged = pr.status === 'merged';
+        const rowBg = isMerged
+          ? 'bg-gh-purple/5'
+          : (pr.needsRebase ? 'bg-gh-yellow/5' : 'bg-gh-bg hover:bg-gh-card/50');
+
+        let statusBadge = '';
+        if (isMerged) {
+          statusBadge = `<span class="gh-state-merged">${ICON_PR_MERGED} Merged</span>`;
+        } else if (pr.needsRebase) {
+          statusBadge = `<span class="gh-pill bg-gh-yellow/15 text-gh-yellow border border-gh-yellow/50">Requer Rebase --onto</span>`;
+        } else {
+          statusBadge = `<span class="gh-pill bg-gh-green/15 text-gh-green border border-gh-green/40">${ICON_CHECK} Approved</span>`;
+        }
+
+        let actionButtons = '';
+        if (isMerged) {
+          actionButtons = `<span class="text-xs font-mono text-gh-purple font-semibold">Merged into main</span>`;
+        } else {
+          const isReadyToMerge = pr.base === 'main' && !pr.needsRebase;
+          actionButtons = `
+            <div class="flex items-center gap-2">
+              ${pr.needsRebase ? `
+                <button onclick="sim4SyncStack(${pr.id}); this.blur();" class="gh-btn gh-btn-attention font-mono">
+                  ↻ rebase --onto main
+                </button>
+              ` : ''}
+              <button onclick="sim4TryMerge(${pr.id}); this.blur();" class="gh-btn ${isReadyToMerge ? 'gh-btn-primary' : ''}">
+                ${sim4Strategy === 'squash' ? 'Squash and merge' : 'Rebase and merge'} #${pr.id}
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${rowBg} px-4 py-3.5 flex items-center justify-between transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-1.5">
+                ${statusBadge}
+                <span class="text-sm font-semibold text-gh-text">${pr.title}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs font-mono text-gh-muted">
+                <span class="gh-branch-ref text-[11px]">${pr.head}</span>
+                <span>→</span>
+                <span class="gh-branch-ref text-[11px]">${pr.base}</span>
+              </div>
+            </div>
+            <div>${actionButtons}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Histórico da main
+      const mainEl = document.getElementById('sim4-main-commits');
+      mainEl.innerHTML = sim4MainHistory.map((c, idx) => `
+        ${idx > 0 ? '<span class="text-gh-muted">→</span>' : ''}
+        <span class="px-2 py-0.5 rounded-md bg-gh-bg border border-gh-purple/40 text-gh-purple anim-pop">${c}</span>
+      `).join('');
+
+      // Logs
+      const logEl = document.getElementById('sim4-log');
+      logEl.innerHTML = sim4Logs.map(l => `<div class="text-gh-muted leading-relaxed border-b border-gh-borderMuted pb-1.5">${l}</div>`).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    /* ==========================================================================
+       SLIDE 12: CHECKLIST INTERATIVO
+       ========================================================================== */
+    function updateChecklist() {
+      const boxes = document.querySelectorAll('#checklist-container input[type="checkbox"]');
+      const total = boxes.length;
+      let checked = 0;
+
+      boxes.forEach(box => {
+        const card = box.closest('.checklist-item');
+        if (box.checked) {
+          checked++;
+          card.classList.add('bg-gh-green/10');
+          card.classList.remove('bg-gh-bg');
+        } else {
+          card.classList.remove('bg-gh-green/10');
+          card.classList.add('bg-gh-bg');
+        }
+      });
+
+      const pct = Math.round((checked / total) * 100);
+      document.getElementById('check-percent').textContent = `${checked} of ${total}`;
+      document.getElementById('check-bar').style.width = `${pct}%`;
+
+      const badge = document.getElementById('check-badge');
+      if (checked === total) {
+        badge.className = 'font-mono text-gh-green font-semibold';
+        badge.textContent = '✓ 100% Pronto para Stacked PRs!';
+      } else {
+        badge.className = 'font-mono text-gh-blue font-semibold';
+        badge.textContent = `🚀 ${checked}/${total} tasks marcadas`;
+      }
+    }
+
+    /* ==========================================================================
+       BOOT DA APLICAÇÃO
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        initReveal();
+        sim1Render();
+        sim2Render();
+        sim3Render();
+        sim4InitState();
+        sim4Render();
+        updateChecklist();
+      } catch (err) {
+        console.error('Erro ao inicializar simuladores:', err);
+      }
+    });
+  </script>
+</body>
+</html>

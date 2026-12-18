@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+  GitHub Primer dark palette.
+  Keys keep the camelCase names from the reference Tailwind config
+  (`canvasInset`, `borderMuted`, …) so utilities match the presentation
+  markup (`bg-gh-canvasInset`, `border-gh-borderMuted`).
+*/
+@theme {
+  --color-gh-canvasInset: #010409;
+  --color-gh-bg: #0d1117;
+  --color-gh-card: #161b22;
+  --color-gh-cardHover: #1f242c;
+  --color-gh-btnBg: #21262d;
+  --color-gh-btnHover: #30363d;
+  --color-gh-border: #30363d;
+  --color-gh-borderMuted: #21262d;
+  --color-gh-text: #e6edf3;
+  --color-gh-muted: #848d97;
+  --color-gh-blue: #58a6ff;
+  --color-gh-accentBlue: #2f81f7;
+  --color-gh-green: #3fb950;
+  --color-gh-greenSolid: #238636;
+  --color-gh-greenHover: #2ea043;
+  --color-gh-purple: #a371f7;
+  --color-gh-purpleSolid: #8957e5;
+  --color-gh-yellow: #d29922;
+  --color-gh-red: #f85149;
+  --color-gh-orange: #f78166;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "JetBrains Mono",
+    monospace;
+}
