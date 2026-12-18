@@ -66,6 +66,7 @@ bun run preview
 | 16 | `SlideCardsToStacks` | Vertical (`<Stack>`, 4 slides) | Card é árvore, stack é linha: de cards pai, filho e neto aos PRs + 3 simuladores (`slides/cards/`) |
 | 17 | `SlideWhenNotToStack` | Conceitual | Custos e quando não usar |
 | 18 | `SlideClosing` | Conceitual | Encerramento: lições, checklist do time e links |
+| 19 | `SlideExampleStack` | Apêndice | A stack real deste repositório (PRs #1, #2 e #4) |
 
 ## Estrutura do Projeto
 
@@ -79,13 +80,14 @@ apresentacao-stacked-prs/
 ├── stacked_prs_no_github_apresenta_o_interativa.html  # Versão HTML original mantida para comparação
 └── src/
     ├── main.tsx                                       # Entrada React e ordem de importação CSS
-    ├── App.tsx                                        # Header fixo + <Deck> com os 18 slides, na ordem da apresentação
+    ├── App.tsx                                        # Header fixo + <Deck> com os 19 slides, na ordem da apresentação
     ├── styles/
     │   ├── theme.css                                  # Tokens Tailwind v4 (@theme) da paleta gh-* e fontes
     │   └── primer.css                                 # Overrides do Reveal.js + classes Primer (@layer components)
     ├── data/
     │   ├── slides.ts                                  # Dados estáticos dos slides conceituais
     │   ├── cards.ts                                   # Cards pai, filho e neto com os 6 PRs do exemplo
+    │   ├── exampleStack.ts                            # Stack real deste repositório (PRs #1, #2 e #4)
     │   └── simulators.ts                              # Dados e tipos dos simuladores interativos
     └── components/
         ├── RepoHeader.tsx                             # Barra superior estilo repositório do GitHub
