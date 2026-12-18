@@ -23,7 +23,7 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 ├── stacked_prs_no_github_apresenta_o_interativa.html  # Original standalone HTML reference
 ├── src/
 │   ├── main.tsx                         # React root + strict CSS import order
-│   ├── App.tsx                          # <RepoHeader /> + <Deck config={REVEAL_CONFIG}> (18 horizontal slides; SlideAlternatives and SlideCardsToStacks are vertical stacks)
+│   ├── App.tsx                          # <RepoHeader /> + <Deck config={REVEAL_CONFIG}> (19 horizontal slides; SlideAlternatives and SlideCardsToStacks are vertical stacks)
 │   ├── hooks/
 │   │   └── useFragmentSteps.ts          # Reveal fragment index for keyboard-driven simulators
 │   ├── styles/
@@ -32,6 +32,7 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 │   ├── data/
 │   │   ├── slides.ts                    # Static typed data for conceptual slides (benefits, alternatives, ecosystem)
 │   │   ├── cards.ts                     # Task cards (parent/child/grandchild) mapped to the 6 example PRs
+│   │   ├── exampleStack.ts              # Real stack of this repository (PRs #1, #2, #4)
 │   │   └── simulators.ts                # Typed data & state types for interactive simulators
 │   └── components/
 │       ├── RepoHeader.tsx               # Fixed GitHub-style repository header (#010409)
@@ -56,6 +57,7 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 │           ├── SlideCardsToStacks.tsx           # Vertical <Stack>: concept + 3 simulators
 │           ├── SlideWhenNotToStack.tsx
 │           ├── SlideClosing.tsx                 # Closing takeaways, static team checklist, links
+│           ├── SlideExampleStack.tsx            # Appendix: the real stack (PRs #1, #2, #4) that added this slide
 │           ├── alternatives/                    # Simulators rendered by SlideAlternatives
 │           └── cards/                           # Simulators rendered by SlideCardsToStacks
 ```

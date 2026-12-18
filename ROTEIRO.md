@@ -45,6 +45,8 @@ A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** d
 | 17 | 28 | Custos e quando não usar | 1:45 | 28:45 | Stack não conserta time que não revisa |
 | 18 | 29 | Para levar | 1:00 | 29:45 | Três frases e um pedido |
 
+Depois do encerramento há um slide de apoio (19, na tela 30) com a stack real deste repositório. Ele não entra no tempo: use só se alguém pedir para ver uma stack de verdade.
+
 **Pontos de controle:** decore só três. Saída do slide 3 em **7:00**, do slide 8 em **14:30** e do slide 12 em **21:30**. Se estiver mais de 2 minutos atrasado em algum deles, use os cortes da [versão curta](#versao-curta).
 
 ## Antes de começar

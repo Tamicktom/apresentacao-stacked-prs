@@ -23,6 +23,7 @@ import { SlideEcosystem } from "./components/slides/SlideEcosystem";
 import { SlideCardsToStacks } from "./components/slides/SlideCardsToStacks";
 import { SlideWhenNotToStack } from "./components/slides/SlideWhenNotToStack";
 import { SlideClosing } from "./components/slides/SlideClosing";
+import { SlideExampleStack } from "./components/slides/SlideExampleStack";
 
 const REVEAL_CONFIG: ComponentProps<typeof Deck>["config"] = {
   width: 1280,
@@ -65,6 +66,7 @@ export function App() {
         <SlideCardsToStacks />
         <SlideWhenNotToStack />
         <SlideClosing />
+        <SlideExampleStack />
       </Deck>
     </>
   );
