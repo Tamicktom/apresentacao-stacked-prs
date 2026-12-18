@@ -1,6 +1,6 @@
 # Roteiro: Stacked PRs no GitHub
 
-Roteiro de fala para ensaiar, slide a slide, na ordem do deck. Duração estimada: **27 minutos** mais perguntas (ou 24, sem abrir as alternativas do slide 3). No final há uma [versão curta](#versao-curta) de 13 minutos e [ideias para esticar](#versao-longa) se o seu horário for maior.
+Roteiro de fala para ensaiar, slide a slide, na ordem do deck. Duração estimada: **30 minutos** mais perguntas (ou 25, sem descer nos slides 3 e 16). No final há uma [versão curta](#versao-curta) de 13 minutos e [ideias para esticar](#versao-longa) se o seu horário for maior.
 
 **Como ler**
 
@@ -18,11 +18,11 @@ Se você souber contar isto sem slide nenhum, a palestra está pronta:
 
 > PR grande demora para ser revisado e é mal revisado. Stacked PRs quebram a feature em PRs pequenos, um apoiado no outro, e assim você continua trabalhando enquanto o primeiro é revisado. O preço é manter a pilha sincronizada: quando a base muda, tudo acima precisa de rebase. O Git resolve isso com `--update-refs`, e o GitHub, desde outubro de 2026, resolve quase tudo sozinho. Vale a pena quando a fila de review é o gargalo, e não vale para mudança pequena.
 
-O arco: **dor** (2) → **o que já tentamos** (3) → **ideia** (4–5) → **construir** (6) → **manter** (7–8) → **revisar** (9–10) → **mergear** (11–12) → **deixar o GitHub fazer** (13–15) → **quando não usar** (16) → **fechar** (17).
+O arco: **dor** (2) → **o que já tentamos** (3) → **ideia** (4–5) → **construir** (6) → **manter** (7–8) → **revisar** (9–10) → **mergear** (11–12) → **deixar o GitHub fazer** (13–15) → **levar para o board** (16) → **quando não usar** (17) → **fechar** (18).
 
 ## Mapa de tempo
 
-A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** do slide. "Na tela" é o número do contador no canto do deck: ele conta também os oito slides abaixo do 3, então fica 8 à frente a partir do slide 4. Neste roteiro, "slide 6" é sempre o da coluna #.
+A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** do slide. "Na tela" é o número do contador no canto do deck: ele conta também os oito slides abaixo do 3, então fica 8 à frente a partir do slide 4, e mais 3 a partir do 17, por causa dos slides abaixo do 16. Neste roteiro, "slide 6" é sempre o da coluna #.
 
 | # | Na tela | Slide | Tempo | Relógio | Ideia |
 |---:|---:|---|---:|---:|---|
@@ -41,8 +41,9 @@ A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** d
 | 13 | 21 | O jeito nativo hoje | 1:15 | 22:45 | É oficial |
 | 14 | 22 | Stack manual vs. stack nativa | 1:00 | 23:45 | CI e proteção no modo manual |
 | 15 | 23 | Ferramentas | 0:45 | 24:30 | Na dúvida, `gh stack` |
-| 16 | 24 | Custos e quando não usar | 1:45 | 26:15 | Stack não conserta time que não revisa |
-| 17 | 25 | Para levar | 1:00 | 27:15 | Três frases e um pedido |
+| 16 | 24–27 | Card é árvore, stack é linha | 2:30 | 27:00 | Dependência define a pilha, não o card pai |
+| 17 | 28 | Custos e quando não usar | 1:45 | 28:45 | Stack não conserta time que não revisa |
+| 18 | 29 | Para levar | 1:00 | 29:45 | Três frases e um pedido |
 
 **Pontos de controle:** decore só três. Saída do slide 3 em **7:00**, do slide 8 em **14:30** e do slide 12 em **21:30**. Se estiver mais de 2 minutos atrasado em algum deles, use os cortes da [versão curta](#versao-curta).
 
@@ -53,13 +54,13 @@ A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** d
 - [ ] `S` abre a janela do apresentador, com notas, cronômetro e próximo slide. Deixe na sua tela e o deck no projetor. Se nada abrir, libere pop-ups para o endereço
 - [ ] Clicar uma vez no deck, para o teclado funcionar nele
 - [ ] Se você testou os simuladores antes, recarregue a página: isso zera todos
-- [ ] **Mouse à mão:** os simuladores dos slides 10 e 12 não avançam pela seta
+- [ ] **Mouse à mão:** os simuladores dos slides 10 e 12, e o segundo do slide 16, não avançam pela seta
 - [ ] Capa: colocar seu nome, o evento e a data (hoje ela não tem)
 
 | Tecla | O que faz |
 |---|---|
-| `→` / `←` | Avança e volta slides e também os passos dos simuladores 1 e 2. No slide 3, pula a seção inteira |
-| `↓` / `↑` | Navega dentro do slide 3 e nos passos dos simuladores dele |
+| `→` / `←` | Avança e volta slides e também os passos dos simuladores 1 e 2. Nos slides 3 e 16, pula a seção inteira |
+| `↓` / `↑` | Navega dentro dos slides 3 e 16 e nos passos dos simuladores deles |
 | Espaço ou botão do passador | Avança por tudo em ordem, sem pular o que está embaixo |
 | `O` | Visão geral, para pular direto para um slide |
 | `S` | Janela do apresentador |
@@ -450,10 +451,39 @@ A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** d
 
 **Guarde isto:** na dúvida, `gh stack`.
 
+**Transição:** "Ferramenta escolhida. E como isso encaixa no board do time?"
+
+## 16. Card é árvore, stack é linha
+**Tempo:** 2:30 · **Relógio na saída:** 27:00
+
+**Objetivo:** responder "e como isso encaixa no nosso board?" antes que alguém pergunte.
+
+**Atenção:** esta seção desce, como a do slide 3. Use `↓`. `→` pula para o slide 17.
+
+> Na segunda-feira, vocês não vão abrir o Git, vão abrir o board. E lá tem card pai, filho e neto. A tentação é copiar o desenho: uma branch para cada card. Só que card é árvore, e stack é linha. O card diz o que faz parte do quê. A stack diz o que precisa do quê.
+
+**Ação:** `↓` (simulador) e `↓` (passo 1)
+
+> É o mesmo checkout do começo. Marquei quem bloqueia quem, e a pilha já apareceu: banco, API, tela.
+
+**Ação:** `↓` três vezes, devagar
+
+> O card filho vira a stack, e cada neto vira um PR. A primeira entra na main, e a segunda começa da main. O card pai não ganhou branch nenhuma.
+
+**Ação:** `↓` (simulador de dependência). **No mouse:** "A UI precisa da API?" → **Não**; depois "A API precisa do DB?" → **Não**
+
+> E se a tela usar um mock? Ela sai da pilha. E se ninguém depender de ninguém? Três PRs paralelos, sem stack. Ser irmão no board não é motivo para empilhar.
+
+**Ação:** `↓` (simulador do card pai) e `↓` três vezes
+
+> E se eu criar uma branch para o card pai? Os mesmos seis PRs, revisados do mesmo jeito. Só que, no final, sobra um merge de duas mil linhas. É a epic branch de novo, com outro nome.
+
+**Guarde isto:** o card pai diz o que entregar; a dependência entre os filhos diz o que empilhar.
+
 **Transição:** "Agora a parte que quem vende ferramenta não conta."
 
-## 16. Custos e quando não usar
-**Tempo:** 1:45 · **Relógio na saída:** 26:15
+## 17. Custos e quando não usar
+**Tempo:** 1:45 · **Relógio na saída:** 28:45
 
 **Objetivo:** ganhar credibilidade. É o slide que separa uma palestra técnica de uma propaganda.
 
@@ -469,8 +499,8 @@ A coluna "Relógio" mostra onde o cronômetro deve estar quando você **sair** d
 
 **Transição:** "Então, o que levar daqui?"
 
-## 17. Para levar
-**Tempo:** 1:00 · **Relógio na saída:** 27:15
+## 18. Para levar
+**Tempo:** 1:00 · **Relógio na saída:** 29:45
 
 **Objetivo:** três frases e um pedido concreto.
 
@@ -538,9 +568,9 @@ Responda em uma frase e, se houver interesse, volte ao simulador: `O`, clique no
 | Um simulador travou | Pule: "o resultado é este" e conte com a frase do **Guarde isto**. |
 | A página recarregou | Ela volta para a capa. `O`, clique no slide certo e siga. |
 | Deu branco | Leia o título do slide em voz alta. Ele quase sempre puxa a fala. |
-| Saiu do slide 3 sem querer | `←` volta para onde você estava na seção. |
+| Saiu do slide 3 ou do 16 sem querer | `←` volta para onde você estava na seção. |
 | Está atrasado antes do slide 3 | Fale só o primeiro slide da seção e aperte `→`. |
-| Está atrasado depois dele | Corte os slides 15 e 14, nessa ordem. Nunca corte o 16. |
+| Está atrasado depois dele | No 16, fale só o primeiro slide e aperte `→`. Se não bastar, corte os slides 15 e 14, nessa ordem. Nunca corte o 17. |
 
 <a id="versao-curta"></a>
 
@@ -557,11 +587,11 @@ Responda em uma frase e, se houver interesse, volte ao simulador: `O`, clique no
 | 10 | Simulador 3: a visão do revisor | 1:00 | Vá direto para o erro no [3/3] |
 | 12 | Simulador 4: fluxo de merge | 1:45 | Demos A e C. Pule a B |
 | 13 | O jeito nativo hoje | 1:00 | Completo, sem os comandos |
-| 16 | Custos e quando não usar | 1:00 | Sem as duas perguntas |
-| 17 | Para levar | 0:45 | Completo |
+| 17 | Custos e quando não usar | 1:00 | Sem as duas perguntas |
+| 18 | Para levar | 0:45 | Completo |
 | | **Total** | **13:00** | |
 
-Pule os slides 3, 7, 9, 11, 14 e 15. Passe por eles com `→` sem comentar (no 3, um toque pula a seção inteira), ou use `O` para saltar.
+Pule os slides 3, 7, 9, 11, 14, 15 e 16. Passe por eles com `→` sem comentar (no 3 e no 16, um toque pula a seção inteira), ou use `O` para saltar.
 
 Na versão curta, a frase de transição do slide 4 vira: "Vamos montar uma."
 
@@ -580,8 +610,8 @@ Não fale mais devagar para preencher: acrescente conteúdo, nesta ordem.
 # Plano de ensaio
 
 1. **Leitura (1x).** Leia tudo em voz alta, sem slides. Troque qualquer frase que você não falaria. Preencha os `[colchetes]`.
-2. **Só as demos (3x).** Slides 3, 6, 8, 10 e 12, até os cliques saírem sem olhar o roteiro.
-3. **Por blocos.** Ensaie 1–3, 4–6, 7–10, 11–12 e 13–17 separados. Se um bloco travar, repita só ele.
+2. **Só as demos (3x).** Slides 3, 6, 8, 10, 12 e 16, até os cliques saírem sem olhar o roteiro.
+3. **Por blocos.** Ensaie 1–3, 4–6, 7–10, 11–12 e 13–18 separados. Se um bloco travar, repita só ele.
 4. **Corrido (2x).** Com cronômetro, em pé, sem parar para corrigir. Anote onde passou do tempo.
 5. **Gravado (1x).** Grave a tela e a voz. Procure trechos lidos, pausas que faltaram e vícios de linguagem.
 6. **Com alguém (1x).** Peça três perguntas difíceis no final.

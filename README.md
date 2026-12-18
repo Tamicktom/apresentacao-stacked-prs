@@ -38,7 +38,7 @@ bun run preview
 | Tecla | Ação |
 |---|---|
 | `←` / `→` | Slide horizontal anterior / próximo |
-| `↑` / `↓` | Navegar pelos slides verticais de "Alternativas ao PR gigante" |
+| `↑` / `↓` | Navegar pelos slides verticais de "Alternativas ao PR gigante" e "Card é árvore, stack é linha" |
 | `Space` | Próximo slide (percorre slides verticais automaticamente) |
 | `O` ou `Esc` | Alternar visão geral (Overview) |
 | `S` | Janela do apresentador (notas, cronômetro e próximo slide) |
@@ -63,8 +63,9 @@ bun run preview
 | 13 | `SlideNativeStacks` | Conceitual | Stacked PRs nativos no GitHub e `gh stack` |
 | 14 | `SlideManualVsNative` | Conceitual | Stack manual vs. stack nativa |
 | 15 | `SlideEcosystem` | Conceitual | Ferramentas para Stacked PRs |
-| 16 | `SlideWhenNotToStack` | Conceitual | Custos e quando não usar |
-| 17 | `SlideClosing` | Conceitual | Encerramento: lições, checklist do time e links |
+| 16 | `SlideCardsToStacks` | Vertical (`<Stack>`, 4 slides) | Card é árvore, stack é linha: de cards pai, filho e neto aos PRs + 3 simuladores (`slides/cards/`) |
+| 17 | `SlideWhenNotToStack` | Conceitual | Custos e quando não usar |
+| 18 | `SlideClosing` | Conceitual | Encerramento: lições, checklist do time e links |
 
 ## Estrutura do Projeto
 
@@ -78,19 +79,21 @@ apresentacao-stacked-prs/
 ├── stacked_prs_no_github_apresenta_o_interativa.html  # Versão HTML original mantida para comparação
 └── src/
     ├── main.tsx                                       # Entrada React e ordem de importação CSS
-    ├── App.tsx                                        # Header fixo + <Deck> com os 17 slides, na ordem da apresentação
+    ├── App.tsx                                        # Header fixo + <Deck> com os 18 slides, na ordem da apresentação
     ├── styles/
     │   ├── theme.css                                  # Tokens Tailwind v4 (@theme) da paleta gh-* e fontes
     │   └── primer.css                                 # Overrides do Reveal.js + classes Primer (@layer components)
     ├── data/
     │   ├── slides.ts                                  # Dados estáticos dos slides conceituais
+    │   ├── cards.ts                                   # Cards pai, filho e neto com os 6 PRs do exemplo
     │   └── simulators.ts                              # Dados e tipos dos simuladores interativos
     └── components/
         ├── RepoHeader.tsx                             # Barra superior estilo repositório do GitHub
         ├── icons/Octicons.tsx                         # Ícones Octicons em SVG tipados
         ├── ui/SlideHeader.tsx                         # Cabeçalho padrão dos slides conceituais
         └── slides/                                    # Um arquivo por slide; simuladores terminam em Sim
-            └── alternatives/                          # Simuladores das alternativas ao PR gigante
+            ├── alternatives/                          # Simuladores das alternativas ao PR gigante
+            └── cards/                                 # Simuladores de cards e stacks
 ```
 
 ## Guia Rápido para Manutenção

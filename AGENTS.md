@@ -23,7 +23,7 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 ├── stacked_prs_no_github_apresenta_o_interativa.html  # Original standalone HTML reference
 ├── src/
 │   ├── main.tsx                         # React root + strict CSS import order
-│   ├── App.tsx                          # <RepoHeader /> + <Deck config={REVEAL_CONFIG}> (17 horizontal slides; SlideAlternatives is a vertical stack)
+│   ├── App.tsx                          # <RepoHeader /> + <Deck config={REVEAL_CONFIG}> (18 horizontal slides; SlideAlternatives and SlideCardsToStacks are vertical stacks)
 │   ├── hooks/
 │   │   └── useFragmentSteps.ts          # Reveal fragment index for keyboard-driven simulators
 │   ├── styles/
@@ -31,6 +31,7 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 │   │   └── primer.css                   # Reveal.js v6 overrides + @layer components (.gh-*) + animations
 │   ├── data/
 │   │   ├── slides.ts                    # Static typed data for conceptual slides (benefits, alternatives, ecosystem)
+│   │   ├── cards.ts                     # Task cards (parent/child/grandchild) mapped to the 6 example PRs
 │   │   └── simulators.ts                # Typed data & state types for interactive simulators
 │   └── components/
 │       ├── RepoHeader.tsx               # Fixed GitHub-style repository header (#010409)
@@ -52,9 +53,11 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 │           ├── SlideNativeStacks.tsx
 │           ├── SlideManualVsNative.tsx
 │           ├── SlideEcosystem.tsx
+│           ├── SlideCardsToStacks.tsx           # Vertical <Stack>: concept + 3 simulators
 │           ├── SlideWhenNotToStack.tsx
 │           ├── SlideClosing.tsx                 # Closing takeaways, static team checklist, links
-│           └── alternatives/                    # Simulators rendered by SlideAlternatives
+│           ├── alternatives/                    # Simulators rendered by SlideAlternatives
+│           └── cards/                           # Simulators rendered by SlideCardsToStacks
 ```
 
 ## Architecture & Invariants
@@ -73,15 +76,15 @@ Always run `bun run typecheck` and `bun run build` after code changes.
 - Custom Primer classes (`.gh-box`, `.gh-btn*`, `.gh-segmented*`, `.gh-branch-ref*`, `.gh-state-*`, `.gh-pill`, `.gh-counter`) must stay inside `@layer components` in `src/styles/primer.css` so Tailwind utilities (`py-0`, `px-2`, `text-[11px]`) continue overriding component defaults.
 
 ### 3. Slide & Simulator Conventions
-- Each file in `src/components/slides/` exports a named component returning `<Slide>` (or `<Stack className="stack">` wrapping vertical `<Slide>`s, as in `SlideAlternatives`) from `@revealjs/react`.
+- Each file in `src/components/slides/` exports a named component returning `<Slide>` (or `<Stack className="stack">` wrapping vertical `<Slide>`s, as in `SlideAlternatives` and `SlideCardsToStacks`) from `@revealjs/react`.
 - Name slide files `Slide<Topic>.tsx`, matching the exported component, and end interactive ones with `Sim`. Never put position numbers in the name or in the slide's eyebrow: the order lives only in `src/App.tsx`, where imports follow the deck order.
-- **Interactive slides** (every `Slide*Sim`, including the ones in `slides/alternatives/`) must:
+- **Interactive slides** (every `Slide*Sim`, including the ones in `slides/alternatives/` and `slides/cards/`) must:
   - Pass `data-prevent-swipe=""` to `<Slide>` so touch interactions do not flip slides.
   - Call `event.currentTarget.blur()` on button `onClick` and input `onChange` handlers so `Space` and arrow keys stay bound to Reveal.js navigation.
   - Use declarative React (`useState`, `useReducer`, `useRef`) — never `innerHTML`, `dangerouslySetInnerHTML`, or `document.getElementById`.
 - Linear step-based simulators drive their steps through Reveal fragments with `useFragmentSteps` (`src/hooks/useFragmentSteps.ts`), so `→`/`←` and presentation clickers advance them; buttons must navigate fragments through that hook instead of keeping separate state.
 - Reuse `SlideHeader` for conceptual slides and SVG components from `src/components/icons/Octicons.tsx` instead of duplicating inline SVG paths.
-- The example feature has the same size everywhere. Whole feature (giant PR, epic branch, patch series): `+1.980 -84` in 28 files, split into 6 PRs of at most 400 lines (`STACKS` in `SlideMonolithicProblem.tsx`). The simulators use its first stack: PR #1 `+140 -0`, PR #2 `+300 -12`, PR #3 `+380 -8`, total `+820 -20` in 6 files.
+- The example feature has the same size everywhere. Whole feature (giant PR, epic branch, patch series): `+1.980 -84` in 28 files, split into 6 PRs of at most 400 lines (`STACKS` in `SlideMonolithicProblem.tsx`, mirrored by `src/data/cards.ts`). The simulators use its first stack: PR #1 `+140 -0`, PR #2 `+300 -12`, PR #3 `+380 -8`, total `+820 -20` in 6 files.
 
 ### 4. Language & Reference File
 - Slide copy and UI text are in **Portuguese (`pt-BR`)**; code symbols, types, and filenames are in **English**.
